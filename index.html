@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff9dc0">
 <title>Glaze Street</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ff8fb8' stroke-width='9'/%3E%3C/svg%3E">
 <style>
@@ -10,27 +11,65 @@
   color-scheme:dark;
   --glaze:#ff9dc0; --glaze-deep:#e8669a; --choc:#24110f; --panel:#371c18; --panel2:#4a2822;
   --line:#66392f; --cream:#ffeedd; --muted:#d3a896; --up:#7ee8b5; --down:#ffa04d; --ink:#3a0f22;
-  --round:"Arial Rounded MT Bold","Nunito","Varela Round",ui-rounded,"Trebuchet MS",sans-serif;
+  --round:"Baloo 2","Arial Rounded MT Bold",ui-rounded,"Trebuchet MS",sans-serif;
   --body:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--choc);color:var(--cream);font:15px/1.45 var(--body);font-variant-numeric:tabular-nums}
+body.lock{overflow:hidden}
 h1,h2,h3,p{margin:0}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:10px;background:var(--panel2);padding:9px 13px;min-height:40px;font-weight:700}
+button{cursor:pointer;border:0;border-radius:10px;background:var(--panel2);padding:9px 13px;min-height:40px;font-weight:700;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active:not(:disabled){transform:translateY(2px)}
 button:hover:not(:disabled){filter:brightness(1.15)}
 button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+header :focus-visible,.sheet :focus-visible{outline-color:var(--ink)}
 .up{color:var(--up)} .down{color:var(--down)} .muted{color:var(--muted)}
+.drip{display:block;width:100%;height:34px;margin-top:-1px}
 
+/* ---------- Start page ---------- */
+#menu{--tape:46px;position:fixed;inset:0;z-index:5;overflow:hidden}
+#menu.gone{visibility:hidden;pointer-events:none;transition:visibility 0s .8s}
+.sheet{position:absolute;inset:0 0 calc(var(--tape) + 34px);z-index:1;background:var(--glaze);color:var(--ink);transition:transform .75s cubic-bezier(.6,0,.2,1)}
+.sheet .drip{position:absolute;top:100%;left:0}
+#menu.gone .sheet{transform:translateY(calc(-100% - 34px))}
+#candles{position:absolute;inset:0;width:100%;height:100%}
+.title{position:relative;height:100%;overflow:auto;display:flex;padding:20px 16px}
+.title-in{margin:auto;display:flex;flex-direction:column;align-items:center;gap:28px}
+.ring{--d:min(88vw,760px,calc(100vh - 306px));position:relative;flex:none;width:var(--d);height:var(--d)}
+#donut{display:block;width:100%;height:100%;overflow:visible}
+#play{position:absolute;left:36.5%;top:36.5%;width:27%;height:27%;min-height:0;padding:0;border-radius:50%;background:var(--up);color:#0c3324;font:400 calc(var(--d)*.072)/1 var(--round);box-shadow:inset 0 calc(var(--d)*-.016) #0c332433;transition:transform .16s}
+#play.long{font-size:calc(var(--d)*.048)}
+#play:hover{transform:scale(1.07)}
+#play:active{transform:scale(.95)}
+.words{display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
+.pitch{font:400 clamp(17px,2.5vh,22px)/1.3 var(--round);text-wrap:balance}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.row button,.ctl button{background:#fff3;border:2px solid var(--ink);color:var(--ink)}
+.row button[data-sure],.ctl button[aria-pressed=true]{background:var(--ink);color:var(--glaze)}
+.words small{font-size:13px}
+.tape{position:absolute;inset:auto 0 0;height:calc(var(--tape) + 34px);padding-top:34px;background:var(--choc);overflow:hidden;transition:transform .5s cubic-bezier(.6,0,.2,1)}
+#menu.gone .tape{transform:translateY(100%)}
+#tape{display:flex;align-items:center;width:max-content;height:var(--tape);animation:tape 70s linear infinite}
+#tape span{padding:0 20px;white-space:nowrap}
+#tape i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+#tape b{margin:0 6px}
+@keyframes tape{to{transform:translateX(-25%)}}
+.pipe{fill:none;stroke-width:19;stroke-linecap:round;stroke-linejoin:round}
+.pipe.shine{stroke-width:4}
+.pipe path{animation:pipe .5s ease-in-out backwards;animation-delay:calc(.15s + var(--i)*60ms)}
+@keyframes pipe{from{stroke-dasharray:1 3;stroke-dashoffset:1.02}to{stroke-dasharray:1 3;stroke-dashoffset:0}}
+.sprinkle{animation:land .3s ease-in both;animation-delay:calc(.75s + var(--w)*.6s)}
+@keyframes land{from{opacity:0;transform:scale(2.6)}}
+
+/* ---------- Game ---------- */
 header{background:var(--glaze);color:var(--ink);padding:14px 20px 6px;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
 header h1{font:400 29px/1 var(--round)}
 .stat span{display:block;font-size:13px}
 .stat b{font:400 20px/1.2 var(--round)}
 .ctl{margin-left:auto;display:flex;gap:6px}
-.ctl button{background:#fff3;border:2px solid var(--ink);color:var(--ink)}
-.ctl button[aria-pressed=true]{background:var(--ink);color:var(--glaze)}
-.drip{display:block;width:100%;height:34px;margin-top:-1px}
 .clock{height:6px;background:#c94e80;position:relative}
 .clock i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
 
@@ -39,16 +78,16 @@ main{display:grid;grid-template-columns:270px minmax(0,1fr) 310px;gap:16px;paddi
 .panel h2{font:400 18px/1.2 var(--round);margin-bottom:10px;color:var(--glaze)}
 
 #market{padding:8px;display:flex;flex-direction:column;gap:2px}
-.stock{display:grid;grid-template-columns:minmax(0,1fr) 54px 78px;gap:8px;align-items:center;text-align:left;background:none;width:100%;padding:8px;font-weight:400;border-radius:12px}
-.stock[aria-pressed=true]{background:var(--panel2);box-shadow:inset 0 0 0 2px var(--glaze)}
-.stock b{display:flex;gap:7px;align-items:center;font:400 15px var(--round)}
-.stock i{width:11px;height:11px;border-radius:50%;flex:none}
-.stock small{display:block;color:var(--muted);font-size:12px}
-.stock .r{text-align:right}
-.stock canvas{width:54px;height:26px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:3px 14px;align-items:center;text-align:left;background:none;width:100%;padding:9px 10px;font-weight:400;border-radius:12px}
+.item[aria-pressed=true]{background:var(--panel2);box-shadow:inset 0 0 0 2px var(--glaze)}
+.item b{display:flex;gap:8px;align-items:center;font:400 16px/1.25 var(--round)}
+.item i{width:11px;height:11px;border-radius:50%;flex:none}
+.item .p,.item .g{grid-column:2;text-align:right}
+.item .g{font-size:12px}
+.item canvas{width:100%;height:22px}
 
 .head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.head h2{font-size:25px;color:var(--cream);margin:0}
+.head h2{font-size:29px;line-height:1.1;color:var(--cream);margin:0}
 .mid{min-width:0}
 .head .r{text-align:right}
 .head .price{font:400 29px/1.1 var(--round)}
@@ -62,9 +101,9 @@ main{display:grid;grid-template-columns:270px minmax(0,1fr) 310px;gap:16px;paddi
 .trade small{display:block;margin-top:5px;color:var(--muted)}
 
 .pie{display:flex;gap:14px;align-items:center}
-.pie svg{width:138px;flex:none}
+.pie svg{width:114px;flex:none}
 .pie ul{list-style:none;padding:0;margin:0;font-size:13px;min-width:0;flex:1}
-.pie li{display:flex;justify-content:space-between;gap:6px}
+.pie li{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
 .pie li i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .up-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .up-row small{color:var(--muted);display:block}
@@ -74,7 +113,6 @@ main{display:grid;grid-template-columns:270px minmax(0,1fr) 310px;gap:16px;paddi
 #news{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
 #news li{padding:9px 0;border-top:1px solid var(--line)}
 #news li:first-child{border:0;padding-top:0}
-#news b{font-weight:700}
 #news .tag{color:var(--ink);background:var(--muted);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-right:6px}
 #news .rumor{background:#ffd76a} #news .fact{background:var(--glaze)}
 
@@ -83,20 +121,30 @@ dialog::backdrop{background:#180908cc}
 dialog h2{font:400 29px/1.1 var(--round);color:var(--glaze);margin-bottom:12px}
 dialog p,dialog ul{margin:0 0 12px} dialog ul{padding-left:20px} dialog li{margin-bottom:6px}
 dialog .go{background:var(--glaze);color:var(--ink);width:100%;font:400 18px var(--round);min-height:50px}
+dialog .alt{width:100%;margin-top:8px}
 .score{font:400 42px/1.1 var(--round);color:var(--up)}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 24px}
 
+@media(pointer:coarse){.keys{display:none}}
 @media(max-width:1120px){main{grid-template-columns:240px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}.side .panel{margin:0}}
 @media(max-width:720px){
   main{grid-template-columns:minmax(0,1fr);padding:4px 12px 24px;gap:12px}
-  header{padding:12px 14px 4px;gap:8px 18px}.ctl{margin-left:0}
+  header{padding:12px 14px 4px;gap:8px 18px}.ctl{margin-left:0;flex-wrap:wrap}
   #market{display:grid;grid-template-columns:1fr 1fr;margin:0}
-  .stock{grid-template-columns:minmax(0,1fr) auto}.stock canvas,.stock small.n{display:none}
+  .item{grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:8px}.item canvas{display:none}.item b{grid-row:1/3;font-size:15px}
   .side{grid-template-columns:minmax(0,1fr);gap:12px}.panel{margin-bottom:12px}#chart{height:220px}.head .r{text-align:left}
 }
+@media(max-height:559px) and (min-width:600px){
+  .title-in{flex-direction:row;gap:36px}.ring{--d:min(46vw,calc(100vh - 124px))}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>/* Baloo 2 Bold, copyright 2019 The Baloo 2 Project Authors (github.com/EkType/Baloo2), SIL Open Font License 1.1 (openfontlicense.org) */
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:block;src:url(data:font/woff2;base64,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) format("woff2")}
 </style>
 </head>
-<body>
+<body class="lock">
+
+<div id="game" inert>
 <header>
   <h1>Glaze Street</h1>
   <div class="stat"><span>Net worth</span><b id="net"></b></div>
@@ -107,38 +155,39 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 24px}
     <button id="pause">Pause</button>
     <button data-speed="1">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button>
     <button id="help" aria-label="How to play">?</button>
+    <button id="toMenu">Menu</button>
   </div>
 </header>
 <div class="clock" aria-hidden="true"><i id="clock"></i></div>
-<svg class="drip" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#ff9dc0" d="M0 0H1200V8C1180 8 1178 24 1158 24S1136 8 1110 8 1080 32 1056 32 1034 9 1000 9 960 18 940 18 915 7 880 7 850 29 826 29 800 8 760 8 720 20 700 20 672 7 640 7 612 33 588 33 562 8 530 8 494 17 472 17 446 7 410 7 380 27 356 27 330 8 296 8 262 20 240 20 214 7 180 7 152 31 128 31 100 8 68 8 40 19 22 19 8 8 0 8Z"/></svg>
+<svg class="drip" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path id="dripPath" fill="#ff9dc0" d="M0 0H1200V8C1180 8 1178 24 1158 24S1136 8 1110 8 1080 32 1056 32 1034 9 1000 9 960 18 940 18 915 7 880 7 850 29 826 29 800 8 760 8 720 20 700 20 672 7 640 7 612 33 588 33 562 8 530 8 494 17 472 17 446 7 410 7 380 27 356 27 330 8 296 8 262 20 240 20 214 7 180 7 152 31 128 31 100 8 68 8 40 19 22 19 8 8 0 8Z"/></svg>
 
 <main>
   <section class="panel" id="market" aria-label="Market"></section>
 
   <div class="mid">
-  <section class="panel">
-    <div class="head">
-      <div><h2 id="sName"></h2><p class="muted" id="sDesc"></p></div>
-      <div class="r"><div class="price" id="sPrice"></div><div id="sChg"></div></div>
-    </div>
-    <canvas id="chart" role="img" aria-label="Price chart of the selected stock"></canvas>
-    <div class="trade">
-      <div class="qty">
-        <label for="qty">Shares</label><input id="qty" type="number" min="1" step="1" value="10" inputmode="numeric">
-        <button data-pct=".25">25%</button><button data-pct=".5">50%</button><button data-pct="1">Max</button>
-        <span class="muted" id="own"></span>
+    <section class="panel">
+      <div class="head">
+        <h2 id="sName"></h2>
+        <div class="r"><div class="price" id="sPrice"></div><div id="sChg"></div></div>
       </div>
-      <div><button class="big" id="buy">Buy</button><small id="buyInfo"></small></div>
-      <div><button class="big" id="sell">Sell</button><small id="sellInfo"></small></div>
-    </div>
-  </section>
-    <section class="panel newsbox"><h2>Server chat</h2><ul id="news" aria-live="polite"></ul></section>
+      <canvas id="chart" role="img" aria-label="Price chart of the selected item"></canvas>
+      <div class="trade">
+        <div class="qty">
+          <label for="qty">Amount</label><input id="qty" type="number" min="1" step="1" value="10" inputmode="numeric">
+          <button data-pct=".25">25%</button><button data-pct=".5">50%</button><button data-pct="1">Max</button>
+          <span class="muted" id="own"></span>
+        </div>
+        <div><button class="big" id="buy">Buy</button><small id="buyInfo"></small></div>
+        <div><button class="big" id="sell">Sell</button><small id="sellInfo"></small></div>
+      </div>
+    </section>
+    <section class="panel"><h2>Server chat</h2><ul id="news" aria-live="polite"></ul></section>
   </div>
 
   <div class="side">
     <section class="panel">
       <h2>Your donut</h2>
-      <div class="pie"><svg id="pie" viewBox="0 0 120 120" role="img" aria-label="Donut chart of your holdings"></svg><ul id="legend"></ul></div>
+      <div class="pie"><svg id="pie" viewBox="0 0 120 120" role="img" aria-label="Donut chart of what you own"></svg><ul id="legend"></ul></div>
     </section>
     <section class="panel">
       <h2>Your base</h2>
@@ -148,7 +197,27 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 24px}
     </section>
   </div>
 </main>
-<footer>A fan-made game inspired by SMP economy servers. Not affiliated with Donut SMP, Mojang or Microsoft. No real money.</footer>
+</div>
+
+<div id="menu">
+  <div class="sheet">
+    <svg id="candles" aria-hidden="true"></svg>
+    <div class="title"><div class="title-in">
+      <div class="ring">
+        <h1><svg id="donut" viewBox="-300 -300 600 600" role="img" aria-label="Glaze Street"></svg></h1>
+        <button id="play">Play</button>
+      </div>
+      <div class="words">
+        <p class="pitch" id="pitch"></p>
+        <div class="row"><button id="how">How to play</button><button id="fresh" hidden>New game</button></div>
+        <p id="best" hidden></p>
+        <small>Fan-made. Not affiliated with Donut SMP, Mojang or Microsoft. No real money.</small>
+      </div>
+    </div></div>
+    <svg class="drip" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><use href="#dripPath"/></svg>
+  </div>
+  <div class="tape" aria-hidden="true"><div id="tape"></div></div>
+</div>
 
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
 
@@ -156,29 +225,30 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 24px}
 "use strict";
 /* ---------- Engine: no DOM in here ---------- */
 const DAY=80, DAYS=20, START=10000, FEE=.0025, MAXH=DAY*3;
-const STOCKS=[
-  {t:"BONE",n:"Bonelight Farms",d:"Bulk bones from very loud basements",c:"#fff1cf",p:24,v:.008},
-  {t:"SPWN",n:"Rattlebox Spawners",d:"Cages that make things. Do not ask what",c:"#b79bff",p:140,v:.013},
-  {t:"KELP",n:"Driftkelp Fuel",d:"Slow, green and dependable",c:"#6fd08c",p:12,v:.005},
-  {t:"NITE",n:"Nightglass Mining",d:"Digs the dark stuff, one block at a time",c:"#7f8cff",p:88,v:.010},
-  {t:"BOOM",n:"Big Boom Supply",d:"Explosives for every occasion",c:"#ff6f61",p:46,v:.019},
-  {t:"WING",n:"Skylark Wings",d:"Glider rentals. Deposits rarely returned",c:"#7fdcff",p:210,v:.014},
-  {t:"GAPL",n:"Gilded Orchard",d:"Shiny apples for people in trouble",c:"#ffd257",p:67,v:.009},
-  {t:"GLZE",n:"First Bank of Glaze",d:"Lends to everyone. Remembers everything",c:"#ff8fc0",p:320,v:.006}
+const ITEMS=[ // n: name, c: color, p: starting price, v: how wildly it swings
+  {n:"Bones",c:"#fff1cf",p:24,v:.008},
+  {n:"Diamonds",c:"#7fdcff",p:140,v:.013},
+  {n:"Kelp",c:"#6fd08c",p:12,v:.005},
+  {n:"Obsidian",c:"#7f8cff",p:88,v:.010},
+  {n:"TNT",c:"#ff6f61",p:46,v:.019},
+  {n:"Glider Wings",c:"#b79bff",p:210,v:.014},
+  {n:"Golden Apples",c:"#ffd257",p:67,v:.009},
+  {n:"Donuts",c:"#ff8fc0",p:320,v:.006}
 ];
 const NEWS={
-  up:["{n} just signed the biggest clan on the server","A streamer bought out the whole {n} shop","{n} doubled its output overnight","Players are panic-buying from {n}","{n} found a huge untouched chunk"],
-  down:["The {n} main base got raided","{n} is flooding the auction house with stock","A dupe scare has buyers avoiding {n}","{n} lost its warehouse to a lava accident","The {n} founder logged off and took the keys"]
+  up:["The biggest clan on the server is stockpiling {n}","A streamer just bought every stack of {n}","Players are panic-buying {n}","A mega-build needs whole chests of {n}","An update just made {n} harder to get"],
+  down:["Someone is flooding the auction house with {n}","A dupe glitch is pumping out free {n}","Raiders are dumping stolen {n} for cheap","A new farm makes {n} way too easy to get","The richest player is selling off all their {n}"]
 };
 const RANKS=[[0,"Dirt Hut Rookie"],[15000,"Stall Owner"],[40000,"Shopkeeper"],[100000,"Auction Shark"],[300000,"Donut Baron"],[1000000,"Server Legend"]];
-const WALLS=[{n:"No walls",chance:.35,take:.25},{n:"Cobble walls",chance:.25,take:.2,cost:1500},{n:"Nightglass walls",chance:.15,take:.15,cost:6000},{n:"Hidden vault",chance:.05,take:.1,cost:20000}];
+const WALLS=[{n:"No walls",chance:.35,take:.25},{n:"Cobble walls",chance:.25,take:.2,cost:1500},{n:"Obsidian walls",chance:.15,take:.15,cost:6000},{n:"Hidden vault",chance:.05,take:.1,cost:20000}];
 const YIELD=350;
 
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const inText=i=>ITEMS[i].n==="TNT"?"TNT":ITEMS[i].n.toLowerCase();
 function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())}
 function newGame(){
-  const g={cash:START,day:1,tick:0,over:false,spawners:0,walls:0,news:[],rumor:null,nextNews:14,
-    s:STOCKS.map(s=>({p:s.p,fair:s.p,open:s.p,h:[],sh:0,cost:0}))};
+  const g={v:2,cash:START,day:1,tick:0,over:false,spawners:0,walls:0,news:[],rumor:null,nextNews:14,
+    s:ITEMS.map(s=>({p:s.p,fair:s.p,open:s.p,h:[],sh:0,cost:0}))};
   for(let i=0;i<DAY;i++) movePrices(g);
   g.s.forEach(s=>s.open=s.p);
   say(g,"info","Welcome to the server. Market is open.");
@@ -187,8 +257,8 @@ function newGame(){
 function say(g,kind,text){g.news.unshift({kind,text,day:g.day});g.news.length=Math.min(g.news.length,40)}
 function movePrices(g){
   g.s.forEach((s,i)=>{
-    const v=STOCKS[i].v;
-    s.fair=Math.max(STOCKS[i].p*.08,s.fair*Math.exp(gauss()*v*.2+.0002));
+    const v=ITEMS[i].v;
+    s.fair=Math.max(ITEMS[i].p*.08,s.fair*Math.exp(gauss()*v*.2+.0002));
     s.p=Math.max(.5,s.p*Math.exp(Math.log(s.fair/s.p)*.09+gauss()*v*1.35));
     s.h.push(s.p); if(s.h.length>MAXH) s.h.shift();
   });
@@ -196,13 +266,13 @@ function movePrices(g){
 function shock(g,i,dir,size){g.s[i].fair*=Math.exp(dir*size)}
 function stepNews(g){
   if(g.rumor&&--g.rumor.left<=0){
-    const r=g.rumor,n=STOCKS[r.i].n; g.rumor=null;
-    if(r.real){shock(g,r.i,r.dir,.16+Math.random()*.2);say(g,"fact",`Confirmed: ${r.text}.`)}
-    else{shock(g,r.i,-r.dir,.08);say(g,"fact",`False alarm. The ${n} story was made up.`)}
+    const r=g.rumor; g.rumor=null;
+    if(r.real){shock(g,r.i,r.dir,.16+Math.random()*.2);say(g,"fact",`Confirmed: ${r.text[0].toLowerCase()+r.text.slice(1)}.`)}
+    else{shock(g,r.i,-r.dir,.08);say(g,"fact",`False alarm. The ${inText(r.i)} rumor was made up.`)}
     g.nextNews=10+Math.floor(Math.random()*14);
   }else if(!g.rumor&&--g.nextNews<=0){
-    const i=Math.floor(Math.random()*STOCKS.length),dir=Math.random()<.55?1:-1;
-    const text=pick(dir>0?NEWS.up:NEWS.down).replace("{n}",STOCKS[i].n);
+    const i=Math.floor(Math.random()*ITEMS.length),dir=Math.random()<.55?1:-1;
+    const text=pick(dir>0?NEWS.up:NEWS.down).replace("{n}",inText(i));
     if(Math.random()<.65){
       shock(g,i,dir,.05);
       g.rumor={i,dir,text,real:Math.random()<.68,left:12+Math.floor(Math.random()*10)};
@@ -240,32 +310,35 @@ function money(v){
 }
 const pct=v=>(v>=0?"▲ ":"▼ ")+Math.abs(v*100).toFixed(1)+"%";
 
-/* ---------- Interface ---------- */
+/* ---------- Saved game ---------- */
 const $=id=>document.getElementById(id);
-const KEY="glaze-street-v1",BEST="glaze-street-best";
+const KEY="glaze-street-v1",BEST="glaze-street-best",SEEN="glaze-street-seen";
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
-let G=store.get(KEY),resumed=!!(G&&G.s&&G.s.length===STOCKS.length&&!G.over);
-if(!resumed)G=newGame();
-let sel=0,paused=true,speed=1,acc=0,last=0,newsKey="";
+let G=store.get(KEY);
+if(!(G&&G.s&&G.s.length===ITEMS.length&&!G.over))G=newGame();
+else if(G.v!==2){G.v=2;G.news=[];G.rumor=null;G.nextNews=14;say(G,"info","Welcome back. Market is open.")} // older saves keep their money and items, not their old chat
+let sel=0,paused=false,menuUp=true,speed=1,acc=0,last=0,newsKey="",seen=!!(store.get(SEEN)||store.get(BEST));
+const begun=()=>G.day>1||G.tick>0;
+const save=()=>{if(!G.over)store.set(KEY,G)};
+const cls=v=>v>=0?"up":"down";
 
-STOCKS.forEach((s,i)=>{
-  const b=document.createElement("button");b.className="stock";
-  b.innerHTML=`<span><b><i style="background:${s.c}"></i>${s.t}</b><small class="n">${s.n}</small></span><canvas width="108" height="52"></canvas><span class="r"><span class="p"></span><small class="g"></small></span>`;
+/* ---------- Game screen ---------- */
+ITEMS.forEach((s,i)=>{
+  const b=document.createElement("button");b.className="item";
+  b.innerHTML=`<b><i style="background:${s.c}"></i>${s.n}</b><span class="p"></span><canvas width="300" height="44"></canvas><span class="g"></span>`;
   b.onclick=()=>{sel=i;render()};$("market").append(b);
 });
-const rows=[...document.querySelectorAll(".stock")];
-const cls=v=>v>=0?"up":"down";
+const rows=[...document.querySelectorAll(".item")];
 
 function line(ctx,h,w,ht,pad){
   const lo=Math.min(...h),hi=Math.max(...h),r=(hi-lo)||1;
   ctx.beginPath();h.forEach((p,i)=>{const x=i/(h.length-1)*w,y=pad+(1-(p-lo)/r)*(ht-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
-  return{lo,hi,r};
 }
 function drawChart(){
   const cv=$("chart"),d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
   if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
   const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
-  const s=G.s[sel],w=W-66,pad=16,col=STOCKS[sel].c;
+  const s=G.s[sel],w=W-66,pad=16,col=ITEMS[sel].c;
   const lo=Math.min(...s.h),hi=Math.max(...s.h),r=(hi-lo)||1,Y=p=>pad+(1-(p-lo)/r)*(H-2*pad);
   x.font="12px Trebuchet MS, sans-serif";x.textBaseline="middle";
   for(let i=0;i<5;i++){const p=lo+r*i/4,y=Y(p);x.strokeStyle="#5a3229";x.lineWidth=1;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.fillStyle="#d3a896";x.fillText(money(p),w+8,y)}
@@ -276,29 +349,29 @@ function drawChart(){
 }
 function drawPie(){
   const total=net(G)||1,R=39,C=2*Math.PI*R;let off=0,out='<circle cx="60" cy="60" r="39" fill="none" stroke="#c98a4e" stroke-width="37"/>',li="";
-  const parts=G.s.map((s,i)=>({t:STOCKS[i].t,c:STOCKS[i].c,v:s.p*s.sh})).filter(p=>p.v>0);
-  parts.push({t:"Cash",c:"#a5705c",v:G.cash});
-  parts.forEach(p=>{const f=p.v/total;out+=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${p.c}" stroke-width="29" stroke-dasharray="${f*C} ${C}" stroke-dashoffset="${-off*C}" transform="rotate(-90 60 60)"/>`;off+=f;li+=`<li><span><i style="background:${p.c}"></i>${p.t}</span><span>${(f*100).toFixed(0)}%</span></li>`});
+  const parts=G.s.map((s,i)=>({n:ITEMS[i].n,c:ITEMS[i].c,v:s.p*s.sh})).filter(p=>p.v>0);
+  parts.push({n:"Cash",c:"#a5705c",v:G.cash});
+  parts.forEach(p=>{const f=p.v/total;out+=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${p.c}" stroke-width="29" stroke-dasharray="${f*C} ${C}" stroke-dashoffset="${-off*C}" transform="rotate(-90 60 60)"/>`;off+=f;li+=`<li><span><i style="background:${p.c}"></i>${p.n}</span><span>${(f*100).toFixed(0)}%</span></li>`});
   for(let i=0;i<22;i++){const a=i*2.4,q=30+(i*7%19),x=60+Math.cos(a)*q,y=60+Math.sin(a)*q;out+=`<rect x="${x-3}" y="${y-1.1}" width="6" height="2.2" rx="1.1" fill="${["#3a0f22","#fff","#7a2348"][i%3]}" transform="rotate(${i*67} ${x} ${y})"/>`}
   $("pie").innerHTML=out;$("legend").innerHTML=li;
 }
 const qty=()=>{const v=Number($("qty").value);return Number.isInteger(v)&&v>0?v:0};
 function render(){
-  const n=net(G),s=G.s[sel],m=STOCKS[sel],q=qty(),mb=maxBuy(G,sel);
+  const n=net(G),s=G.s[sel],q=qty(),mb=maxBuy(G,sel);
   $("net").textContent=money(n);$("cash").textContent=money(G.cash);$("day").textContent=`${G.day} of ${DAYS}`;$("rank").textContent=rank(n);
   $("clock").style.transform=`scaleX(${G.tick/DAY})`;
   rows.forEach((b,i)=>{
     const k=G.s[i],c=k.p/k.open-1;b.setAttribute("aria-pressed",i===sel);
     b.querySelector(".p").textContent=money(k.p);const g=b.querySelector(".g");g.textContent=pct(c);g.className="g "+cls(c);
-    const cv=b.querySelector("canvas"),x=cv.getContext("2d");x.clearRect(0,0,108,52);line(x,k.h.slice(-DAY),108,52,5);x.strokeStyle=STOCKS[i].c;x.lineWidth=3;x.stroke();
+    const x=b.querySelector("canvas").getContext("2d");x.clearRect(0,0,300,44);line(x,k.h.slice(-DAY),300,44,4);x.strokeStyle=ITEMS[i].c;x.lineWidth=3;x.lineJoin="round";x.stroke();
   });
-  const c=s.p/s.open-1;$("sName").textContent=m.n;$("sDesc").textContent=m.d;$("sPrice").textContent=money(s.p);$("sChg").textContent=pct(c)+" today";$("sChg").className=cls(c);
+  const c=s.p/s.open-1;$("sName").textContent=ITEMS[sel].n;$("sPrice").textContent=money(s.p);$("sChg").textContent=pct(c)+" today";$("sChg").className=cls(c);
   if(s.sh){const g=s.p*s.sh-s.cost;$("own").innerHTML=`You own ${s.sh.toLocaleString()} <span class="${cls(g)}">(${g>=0?"+":""}${money(g)})</span>`}else $("own").textContent="You own none";
   $("buy").disabled=!q||q>mb;$("sell").disabled=!q||q>s.sh;
-  $("buyInfo").textContent=!q?"Enter a whole number of shares":q>mb?`You can afford ${mb.toLocaleString()}`:`Costs ${money(s.p*q*(1+FEE))} with 0.25% fee`;
+  $("buyInfo").textContent=!q?"Enter a whole number":q>mb?`You can afford ${mb.toLocaleString()}`:`Costs ${money(s.p*q*(1+FEE))} with 0.25% fee`;
   $("sellInfo").textContent=!q?"":q>s.sh?`You have ${s.sh.toLocaleString()} to sell`:`Pays ${money(s.p*q*(1-FEE))} after 0.25% fee`;
   const w=WALLS[G.walls],nx=WALLS[G.walls+1];
-  $("risk").innerHTML=`Tonight: <b>${Math.round(w.chance*100)}% raid chance</b>. A raid would take ${money(G.cash*w.take)} of your loose cash. Shares are safe.`;
+  $("risk").innerHTML=`Tonight: <b>${Math.round(w.chance*100)}% raid chance</b>. A raid would take ${money(G.cash*w.take)} of your loose cash. Your items are safe.`;
   $("spName").textContent=`Spawners: ${G.spawners}`;$("spInfo").textContent=`Each earns ${money(YIELD).replace(".00","")} a night`;
   $("spBuy").textContent=`Add ${money(spawnerCost(G))}`;$("spBuy").disabled=G.cash<spawnerCost(G);
   $("wName").textContent=w.n;$("wInfo").textContent=nx?`Next: ${nx.n}, ${Math.round(nx.chance*100)}% raids`:"Fully upgraded";
@@ -309,7 +382,7 @@ function render(){
   if(nk!==newsKey){newsKey=nk;const L={rumor:"Rumor",fact:"News",raid:"Raid",info:"Server"};$("news").innerHTML=G.news.map(e=>`<li><span class="tag ${e.kind}">${L[e.kind]}</span>${e.text} <small class="muted">Day ${e.day}</small></li>`).join("")}
   drawPie();drawChart();
 }
-function act(ok){if(ok){store.set(KEY,G)}render()}
+function act(ok){if(ok)save();render()}
 $("buy").onclick=()=>act(buy(G,sel,qty()));
 $("sell").onclick=()=>act(sell(G,sel,qty()));
 $("spBuy").onclick=()=>act(buySpawner(G));
@@ -320,54 +393,146 @@ document.querySelectorAll("[data-pct]").forEach(b=>b.onclick=()=>{
 });
 document.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;render()});
 $("pause").onclick=()=>{paused=!paused;render()};
-$("help").onclick=()=>intro(true);
+$("help").onclick=()=>howTo("Keep trading");
+$("toMenu").onclick=()=>setMenu(true);
 
-function show(html,fn){
-  paused=true;$("dlgBody").innerHTML=html;const d=$("dlg");
-  d.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>{fn(b.dataset.do);d.close()});
-  if(!d.open)d.showModal();render();
+/* ---------- Start page art ---------- */
+let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647; // fixed seed, so the art is the same every visit
+// Title letters as [width, path] in a box 72 tall. M, L and C commands only, so bend() can wrap them around the donut.
+const LETTERS={
+  G:[56,"M52 15C43 -3 0 -7 0 36C0 79 56 78 56 43L33 43"],L:[46,"M3 0L3 72L46 72"],A:[56,"M0 72L28 0L56 72M12 49L44 49"],
+  Z:[56,"M3 0L53 0L3 72L56 72"],E:[50,"M48 0L3 0L3 72L50 72M3 36L42 36"],S:[54,"M52 14C46 -5 4 -6 4 18C4 41 54 31 54 54C54 79 5 77 0 58"],
+  T:[56,"M0 0L56 0M28 0L28 72"],R:[54,"M3 72L3 0L29 0C60 0 60 40 29 40L3 40M29 40L54 72"]
+};
+const RING=194;
+function bend(d,x0,low,pts){
+  let px=0,py=0,out="";
+  const put=(c,x,y)=>{const a=(x0+x)/RING,r=low?RING-36+y:RING+36-y,X=Math.sin(a)*r,Y=(low?1:-1)*Math.cos(a)*r;pts.push([X,Y]);out+=c+X.toFixed(1)+" "+Y.toFixed(1)};
+  d.match(/[MLC][^MLC]*/g).forEach(s=>{
+    const n=s.slice(1).split(" ").map(Number);
+    if(s[0]==="M")put("M",n[0],n[1]);
+    else for(let k=1;k<=14;k++){
+      const t=k/14,u=1-t;
+      if(s[0]==="L")put("L",px+(n[0]-px)*t,py+(n[1]-py)*t);
+      else put("L",u*u*u*px+3*u*u*t*n[0]+3*u*t*t*n[2]+t*t*t*n[4],u*u*u*py+3*u*u*t*n[1]+3*u*t*t*n[3]+t*t*t*n[5]);
+    }
+    [px,py]=n.slice(-2);
+  });
+  return out;
 }
-function intro(mid){
-  const best=store.get(BEST);
-  show(`<h2>${mid?"How to play":"Welcome to Glaze Street"}</h2>
-  <p>You have ${DAYS} days to turn ${money(START)} into a server-sized fortune.</p>
+function word(str,low,first,pts){
+  const w=[...str].map(c=>LETTERS[c]);let x=-w.reduce((a,l)=>a+l[0]+26,-26)/2;
+  return w.map((l,i)=>{const p=`<path style="--i:${first+i}" pathLength="1" d="${bend(l[1],x,low,pts)}"/>`;x+=l[0]+26;return p}).join("");
+}
+function drawDonut(){
+  const pts=[],title=word("GLAZE",false,0,pts)+word("STREET",true,5,pts),spots=[];
+  const edge=f=>{let p="";for(let i=0;i<180;i++){const a=i/90*Math.PI,r=f(a);p+=(i?"L":"M")+(Math.sin(a)*r).toFixed(1)+" "+(-Math.cos(a)*r).toFixed(1)}return p+"Z"};
+  const icing=edge(a=>265+5*Math.sin(5*a+1)+4*Math.sin(9*a)+2*Math.sin(14*a+2))+edge(a=>121+3*Math.sin(4*a)+3*Math.sin(7*a+1));
+  const far=(list,x,y,d)=>list.every(p=>Math.hypot(p[0]-x,p[1]-y)>d);
+  seed=7;
+  for(let n=0;n<2500;n++){
+    const a=rnd()*2*Math.PI,r=137+rnd()*112,x=Math.sin(a)*r,y=-Math.cos(a)*r;
+    if(far(spots,x,y,33)&&far(pts,x,y,23))spots.push([x,y]);
+  }
+  $("donut").innerHTML=`<circle r="102" fill="#ff9dc0"/><g fill="none">
+    <circle r="195" cy="16" stroke="#e8669a" stroke-width="190"/><circle r="195" stroke="#dca05c" stroke-width="190"/>
+    <circle r="284" stroke="#bd7c3c" stroke-width="12"/><circle r="106" stroke="#bd7c3c" stroke-width="12"/></g>
+    <path d="${icing}" fill="#3b1917" fill-rule="evenodd"/>
+    ${spots.map(([x,y],i)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(rnd()*180)})"><rect class="sprinkle" style="--w:${rnd().toFixed(2)}" x="-11" y="-4" width="22" height="8" rx="4" fill="${ITEMS[i%8].c}"/></g>`).join("")}
+    <g class="pipe" stroke="#1a0806" transform="translate(0 6)">${title}</g>
+    <g class="pipe" stroke="#ff9dc0">${title}</g>
+    <g class="pipe shine" stroke="#ffd9e7" transform="translate(-3 -4)">${title}</g>`;
+}
+function drawCandles(){
+  const {width:W,height:H}=$("candles").getBoundingClientRect(),n=Math.max(8,Math.round(W/52)),g=W/n;let y=H*.84,out="";
+  seed=11;
+  for(let i=0;i<n;i++){
+    const c=H*(.84-.7*(i+1)/n)+(rnd()-.5)*H*.22,t=Math.min(y,c),h=Math.max(30,Math.abs(c-y)),x=g*(i+.5),a=8+rnd()*26,b=8+rnd()*26;
+    out+=`<g fill="${c<=y?"#ffb9d3":"#f284ae"}"><rect x="${x-2}" y="${t-a}" width="4" height="${h+a+b}" rx="2"/><rect x="${x-13}" y="${t}" width="26" height="${h}" rx="13"/></g>`;
+    y=c;
+  }
+  $("candles").innerHTML=out;
+}
+
+/* ---------- Start page ---------- */
+function drawMenu(){
+  const on=begun(),best=store.get(BEST),f=$("fresh");
+  $("play").textContent=on?"Continue":"Play";$("play").classList.toggle("long",on);
+  $("pitch").textContent=on?`Day ${G.day} of ${DAYS}. You're worth ${money(net(G))}.`:`Turn ${money(START)} into a fortune in ${DAYS} days.`;
+  f.hidden=!on;f.textContent="New game";delete f.dataset.sure;
+  $("best").hidden=!best;$("best").textContent=best?`Best finish: ${money(best)}, ${rank(best)}`:"";
+  const strip=G.s.map((s,i)=>{const c=s.p/s.h[0]-1;return `<span><i style="background:${ITEMS[i].c}"></i>${ITEMS[i].n}<b>${money(s.p)}</b><span class="${cls(c)}" style="padding:0">${pct(c)}</span></span>`}).join("");
+  $("tape").innerHTML=strip.repeat(4);
+}
+function setMenu(up){
+  menuUp=up;$("menu").classList.toggle("gone",!up);$("menu").inert=!up;$("game").inert=up;document.body.classList.toggle("lock",up);
+  if(up){save();drawMenu();scrollTo(0,0);$("play").focus({preventScroll:true})}
+  else{paused=false;render()}
+}
+function play(){
+  if(!seen&&!begun())howTo("Start trading",()=>setMenu(false));
+  else setMenu(false);
+}
+$("play").onclick=play;
+$("how").onclick=()=>howTo("Got it");
+$("fresh").onclick=()=>{
+  const f=$("fresh"),t=Date.now();
+  if(!f.dataset.sure){f.dataset.sure=t;f.textContent=`Erase day ${G.day} and start over?`}
+  else if(t-f.dataset.sure>400){restart();setMenu(false)} // the pause stops a double-click from wiping a game
+};
+
+/* ---------- Pop-ups ---------- */
+function show(html,then){
+  const d=$("dlg");$("dlgBody").innerHTML=html;
+  d.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>{d.close();if(then)then(b.dataset.do)});
+  if(!d.open)d.showModal();
+}
+function howTo(label,then){
+  seen=true;store.set(SEEN,1);
+  show(`<h2>How to play</h2>
+  <p>You have ${DAYS} days to turn ${money(START)} into as much as you can.</p>
   <ul><li><b>Buy low, sell high.</b> Small random dips tend to bounce back. Drops after bad news usually don't.</li>
   <li><b>Read server chat.</b> Rumors come true about two times in three. News is always real.</li>
-  <li><b>Don't sleep on cash.</b> Raiders can hit your base each night and take loose cash. Shares are safe.</li>
+  <li><b>Don't sleep on cash.</b> Raiders can hit your base each night and take loose cash. Your items are safe.</li>
   <li><b>Build your base.</b> Spawners earn every night, and walls keep raiders out. Neither counts toward net worth.</li></ul>
-  <p class="muted">Keys: B buys, S sells, Space pauses, 1 to 8 picks a stock.${best?` Your best finish is ${money(best)}.`:""}</p>
-  <button class="go" data-do="go">${mid||resumed?"Keep trading":"Start trading"}</button>
-  ${mid||resumed?'<button style="width:100%;margin-top:8px" data-do="new">Start a new game</button>':""}`,
-  a=>{if(a==="new")restart();paused=false});
+  <p class="muted keys">Keys: B buys, S sells, Space pauses, 1 to 8 picks an item.</p>
+  <button class="go" data-do="ok">${label}</button>`,then);
 }
-function restart(){G=newGame();sel=0;acc=0;newsKey="";resumed=false;store.set(KEY,G)}
+function restart(){G=newGame();sel=0;acc=0;newsKey="";save()}
 function finish(){
-  const n=net(G),b=store.get(BEST)||0;if(n>b)store.set(BEST,n);store.del(KEY);
+  const n=net(G),b=store.get(BEST)||0;if(n>b)store.set(BEST,n);store.del(KEY);seen=true;
   show(`<h2>${rank(n)}</h2><p>The season is over. You finished with</p><p class="score">${money(n)}</p>
   <p>${n>=START?`That is ${(n/START).toFixed(1)} times what you started with.`:"Less than you started with. The raiders say thanks."} ${n>b&&b?"New best!":b?`Your best is still ${money(b)}.`:""}</p>
-  <button class="go" data-do="new">Play again</button>`,()=>{restart();paused=false});
+  <button class="go" data-do="again">Play again</button><button class="alt" data-do="menu">Back to start page</button>`,
+  a=>{restart();if(a==="menu")setMenu(true);else{paused=false;render()}});
 }
-$("dlg").addEventListener("cancel",e=>{if(G.over)e.preventDefault()});
-$("dlg").addEventListener("close",()=>{if(G.over)restart();paused=false;render()});
+$("dlg").addEventListener("close",()=>{if(G.over){restart();setMenu(true)}}); // Escape on the final score
+
+/* ---------- Input and clock ---------- */
 addEventListener("keydown",e=>{
   if($("dlg").open||e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey)return;
-  const k=e.key.toLowerCase();
+  const k=e.key.toLowerCase(),onButton=e.target.tagName==="BUTTON";
+  if(menuUp){if(!onButton&&(k==="enter"||k===" ")){e.preventDefault();play()}return}
   if(k==="b")$("buy").click();else if(k==="s")$("sell").click();
-  else if(k===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();$("pause").click()}
+  else if(k===" "&&!onButton){e.preventDefault();$("pause").click()}
   else if(k>="1"&&k<="8"){sel=+k-1;render()}
 });
-addEventListener("resize",render);
+// After a mouse click, let go of the button. Otherwise Space would press it again (and buy twice) instead of pausing.
+addEventListener("click",e=>{const a=document.activeElement;if(e.detail&&!$("dlg").open&&a&&a.tagName==="BUTTON")a.blur()});
+addEventListener("resize",()=>{drawCandles();render()});
+addEventListener("pagehide",save);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 function loop(t){
   const dt=Math.min(t-last,500);last=t;
-  if(!paused&&!G.over){
+  if(!paused&&!menuUp&&!$("dlg").open&&!G.over){
     acc+=dt*speed;let moved=false;
-    while(acc>=500&&!G.over){acc-=500;const d=G.day;step(G);moved=true;if(G.day!==d)store.set(KEY,G)}
+    while(acc>=500&&!G.over){acc-=500;const d=G.day;step(G);moved=true;if(G.day!==d)save()}
     if(moved)render();
     if(G.over)finish();
   }
   requestAnimationFrame(loop);
 }
-render();intro(false);requestAnimationFrame(loop);
+drawDonut();drawCandles();drawMenu();render();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
