@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glaze Street</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ff8fb8' stroke-width='9'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:dark;
+  --glaze:#ff9dc0; --glaze-deep:#e8669a; --choc:#24110f; --panel:#371c18; --panel2:#4a2822;
+  --line:#66392f; --cream:#ffeedd; --muted:#d3a896; --up:#7ee8b5; --down:#ffa04d; --ink:#3a0f22;
+  --round:"Arial Rounded MT Bold","Nunito","Varela Round",ui-rounded,"Trebuchet MS",sans-serif;
+  --body:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--choc);color:var(--cream);font:15px/1.45 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;background:var(--panel2);padding:9px 13px;min-height:40px;font-weight:700}
+button:hover:not(:disabled){filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+.up{color:var(--up)} .down{color:var(--down)} .muted{color:var(--muted)}
+
+header{background:var(--glaze);color:var(--ink);padding:14px 20px 6px;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
+header h1{font:400 29px/1 var(--round)}
+.stat span{display:block;font-size:13px}
+.stat b{font:400 20px/1.2 var(--round)}
+.ctl{margin-left:auto;display:flex;gap:6px}
+.ctl button{background:#fff3;border:2px solid var(--ink);color:var(--ink)}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--glaze)}
+.drip{display:block;width:100%;height:34px;margin-top:-1px}
+.clock{height:6px;background:#c94e80;position:relative}
+.clock i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+
+main{display:grid;grid-template-columns:270px minmax(0,1fr) 310px;gap:16px;padding:4px 20px 30px;max-width:1500px;margin:auto;align-items:start}
+.panel{background:var(--panel);border-radius:18px;padding:16px;margin-bottom:16px;min-width:0}
+.panel h2{font:400 18px/1.2 var(--round);margin-bottom:10px;color:var(--glaze)}
+
+#market{padding:8px;display:flex;flex-direction:column;gap:2px}
+.stock{display:grid;grid-template-columns:minmax(0,1fr) 54px 78px;gap:8px;align-items:center;text-align:left;background:none;width:100%;padding:8px;font-weight:400;border-radius:12px}
+.stock[aria-pressed=true]{background:var(--panel2);box-shadow:inset 0 0 0 2px var(--glaze)}
+.stock b{display:flex;gap:7px;align-items:center;font:400 15px var(--round)}
+.stock i{width:11px;height:11px;border-radius:50%;flex:none}
+.stock small{display:block;color:var(--muted);font-size:12px}
+.stock .r{text-align:right}
+.stock canvas{width:54px;height:26px}
+
+.head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.head h2{font-size:25px;color:var(--cream);margin:0}
+.mid{min-width:0}
+.head .r{text-align:right}
+.head .price{font:400 29px/1.1 var(--round)}
+#chart{width:100%;height:290px;display:block;margin-top:10px}
+
+.trade{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.qty{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.qty input{width:130px;background:var(--choc);border:2px solid var(--line);border-radius:10px;padding:7px 11px;min-height:40px}
+.big{font:400 18px var(--round);min-height:52px;width:100%}
+#buy{background:var(--up);color:#0c3324} #sell{background:var(--down);color:#401d00}
+.trade small{display:block;margin-top:5px;color:var(--muted)}
+
+.pie{display:flex;gap:14px;align-items:center}
+.pie svg{width:138px;flex:none}
+.pie ul{list-style:none;padding:0;margin:0;font-size:13px;min-width:0;flex:1}
+.pie li{display:flex;justify-content:space-between;gap:6px}
+.pie li i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.up-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.up-row small{color:var(--muted);display:block}
+.up-row button{background:var(--glaze);color:var(--ink);white-space:nowrap}
+.risk{background:var(--choc);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+
+#news{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+#news li{padding:9px 0;border-top:1px solid var(--line)}
+#news li:first-child{border:0;padding-top:0}
+#news b{font-weight:700}
+#news .tag{color:var(--ink);background:var(--muted);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-right:6px}
+#news .rumor{background:#ffd76a} #news .fact{background:var(--glaze)}
+
+dialog{border:0;border-radius:22px;background:var(--panel);color:var(--cream);padding:26px;width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto}
+dialog::backdrop{background:#180908cc}
+dialog h2{font:400 29px/1.1 var(--round);color:var(--glaze);margin-bottom:12px}
+dialog p,dialog ul{margin:0 0 12px} dialog ul{padding-left:20px} dialog li{margin-bottom:6px}
+dialog .go{background:var(--glaze);color:var(--ink);width:100%;font:400 18px var(--round);min-height:50px}
+.score{font:400 42px/1.1 var(--round);color:var(--up)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 24px}
+
+@media(max-width:1120px){main{grid-template-columns:240px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}.side .panel{margin:0}}
+@media(max-width:720px){
+  main{grid-template-columns:minmax(0,1fr);padding:4px 12px 24px;gap:12px}
+  header{padding:12px 14px 4px;gap:8px 18px}.ctl{margin-left:0}
+  #market{display:grid;grid-template-columns:1fr 1fr;margin:0}
+  .stock{grid-template-columns:minmax(0,1fr) auto}.stock canvas,.stock small.n{display:none}
+  .side{grid-template-columns:minmax(0,1fr);gap:12px}.panel{margin-bottom:12px}#chart{height:220px}.head .r{text-align:left}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Glaze Street</h1>
+  <div class="stat"><span>Net worth</span><b id="net"></b></div>
+  <div class="stat"><span>Loose cash</span><b id="cash"></b></div>
+  <div class="stat"><span>Day</span><b id="day"></b></div>
+  <div class="stat"><span>Rank</span><b id="rank"></b></div>
+  <div class="ctl">
+    <button id="pause">Pause</button>
+    <button data-speed="1">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button>
+    <button id="help" aria-label="How to play">?</button>
+  </div>
+</header>
+<div class="clock" aria-hidden="true"><i id="clock"></i></div>
+<svg class="drip" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#ff9dc0" d="M0 0H1200V8C1180 8 1178 24 1158 24S1136 8 1110 8 1080 32 1056 32 1034 9 1000 9 960 18 940 18 915 7 880 7 850 29 826 29 800 8 760 8 720 20 700 20 672 7 640 7 612 33 588 33 562 8 530 8 494 17 472 17 446 7 410 7 380 27 356 27 330 8 296 8 262 20 240 20 214 7 180 7 152 31 128 31 100 8 68 8 40 19 22 19 8 8 0 8Z"/></svg>
+
+<main>
+  <section class="panel" id="market" aria-label="Market"></section>
+
+  <div class="mid">
+  <section class="panel">
+    <div class="head">
+      <div><h2 id="sName"></h2><p class="muted" id="sDesc"></p></div>
+      <div class="r"><div class="price" id="sPrice"></div><div id="sChg"></div></div>
+    </div>
+    <canvas id="chart" role="img" aria-label="Price chart of the selected stock"></canvas>
+    <div class="trade">
+      <div class="qty">
+        <label for="qty">Shares</label><input id="qty" type="number" min="1" step="1" value="10" inputmode="numeric">
+        <button data-pct=".25">25%</button><button data-pct=".5">50%</button><button data-pct="1">Max</button>
+        <span class="muted" id="own"></span>
+      </div>
+      <div><button class="big" id="buy">Buy</button><small id="buyInfo"></small></div>
+      <div><button class="big" id="sell">Sell</button><small id="sellInfo"></small></div>
+    </div>
+  </section>
+    <section class="panel newsbox"><h2>Server chat</h2><ul id="news" aria-live="polite"></ul></section>
+  </div>
+
+  <div class="side">
+    <section class="panel">
+      <h2>Your donut</h2>
+      <div class="pie"><svg id="pie" viewBox="0 0 120 120" role="img" aria-label="Donut chart of your holdings"></svg><ul id="legend"></ul></div>
+    </section>
+    <section class="panel">
+      <h2>Your base</h2>
+      <div class="risk" id="risk"></div>
+      <div class="up-row"><div><b id="spName"></b><small id="spInfo"></small></div><button id="spBuy"></button></div>
+      <div class="up-row"><div><b id="wName"></b><small id="wInfo"></small></div><button id="wBuy"></button></div>
+    </section>
+  </div>
+</main>
+<footer>A fan-made game inspired by SMP economy servers. Not affiliated with Donut SMP, Mojang or Microsoft. No real money.</footer>
+
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+<script>
+"use strict";
+/* ---------- Engine: no DOM in here ---------- */
+const DAY=80, DAYS=20, START=10000, FEE=.0025, MAXH=DAY*3;
+const STOCKS=[
+  {t:"BONE",n:"Bonelight Farms",d:"Bulk bones from very loud basements",c:"#fff1cf",p:24,v:.008},
+  {t:"SPWN",n:"Rattlebox Spawners",d:"Cages that make things. Do not ask what",c:"#b79bff",p:140,v:.013},
+  {t:"KELP",n:"Driftkelp Fuel",d:"Slow, green and dependable",c:"#6fd08c",p:12,v:.005},
+  {t:"NITE",n:"Nightglass Mining",d:"Digs the dark stuff, one block at a time",c:"#7f8cff",p:88,v:.010},
+  {t:"BOOM",n:"Big Boom Supply",d:"Explosives for every occasion",c:"#ff6f61",p:46,v:.019},
+  {t:"WING",n:"Skylark Wings",d:"Glider rentals. Deposits rarely returned",c:"#7fdcff",p:210,v:.014},
+  {t:"GAPL",n:"Gilded Orchard",d:"Shiny apples for people in trouble",c:"#ffd257",p:67,v:.009},
+  {t:"GLZE",n:"First Bank of Glaze",d:"Lends to everyone. Remembers everything",c:"#ff8fc0",p:320,v:.006}
+];
+const NEWS={
+  up:["{n} just signed the biggest clan on the server","A streamer bought out the whole {n} shop","{n} doubled its output overnight","Players are panic-buying from {n}","{n} found a huge untouched chunk"],
+  down:["The {n} main base got raided","{n} is flooding the auction house with stock","A dupe scare has buyers avoiding {n}","{n} lost its warehouse to a lava accident","The {n} founder logged off and took the keys"]
+};
+const RANKS=[[0,"Dirt Hut Rookie"],[15000,"Stall Owner"],[40000,"Shopkeeper"],[100000,"Auction Shark"],[300000,"Donut Baron"],[1000000,"Server Legend"]];
+const WALLS=[{n:"No walls",chance:.35,take:.25},{n:"Cobble walls",chance:.25,take:.2,cost:1500},{n:"Nightglass walls",chance:.15,take:.15,cost:6000},{n:"Hidden vault",chance:.05,take:.1,cost:20000}];
+const YIELD=350;
+
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())}
+function newGame(){
+  const g={cash:START,day:1,tick:0,over:false,spawners:0,walls:0,news:[],rumor:null,nextNews:14,
+    s:STOCKS.map(s=>({p:s.p,fair:s.p,open:s.p,h:[],sh:0,cost:0}))};
+  for(let i=0;i<DAY;i++) movePrices(g);
+  g.s.forEach(s=>s.open=s.p);
+  say(g,"info","Welcome to the server. Market is open.");
+  return g;
+}
+function say(g,kind,text){g.news.unshift({kind,text,day:g.day});g.news.length=Math.min(g.news.length,40)}
+function movePrices(g){
+  g.s.forEach((s,i)=>{
+    const v=STOCKS[i].v;
+    s.fair=Math.max(STOCKS[i].p*.08,s.fair*Math.exp(gauss()*v*.2+.0002));
+    s.p=Math.max(.5,s.p*Math.exp(Math.log(s.fair/s.p)*.09+gauss()*v*1.35));
+    s.h.push(s.p); if(s.h.length>MAXH) s.h.shift();
+  });
+}
+function shock(g,i,dir,size){g.s[i].fair*=Math.exp(dir*size)}
+function stepNews(g){
+  if(g.rumor&&--g.rumor.left<=0){
+    const r=g.rumor,n=STOCKS[r.i].n; g.rumor=null;
+    if(r.real){shock(g,r.i,r.dir,.16+Math.random()*.2);say(g,"fact",`Confirmed: ${r.text}.`)}
+    else{shock(g,r.i,-r.dir,.08);say(g,"fact",`False alarm. The ${n} story was made up.`)}
+    g.nextNews=10+Math.floor(Math.random()*14);
+  }else if(!g.rumor&&--g.nextNews<=0){
+    const i=Math.floor(Math.random()*STOCKS.length),dir=Math.random()<.55?1:-1;
+    const text=pick(dir>0?NEWS.up:NEWS.down).replace("{n}",STOCKS[i].n);
+    if(Math.random()<.65){
+      shock(g,i,dir,.05);
+      g.rumor={i,dir,text,real:Math.random()<.68,left:12+Math.floor(Math.random()*10)};
+      say(g,"rumor",`${text}?`);
+    }else{shock(g,i,dir,.12+Math.random()*.16);say(g,"fact",`${text}.`);g.nextNews=12+Math.floor(Math.random()*14)}
+  }
+}
+function net(g){return g.cash+g.s.reduce((a,s)=>a+s.p*s.sh,0)}
+function maxBuy(g,i){return Math.max(0,Math.floor(g.cash/(g.s[i].p*(1+FEE))+1e-9))}
+function buy(g,i,q){
+  if(g.over||!Number.isInteger(q)||q<1||q>maxBuy(g,i))return false;
+  const s=g.s[i],c=s.p*q*(1+FEE); g.cash=Math.max(0,g.cash-c); s.sh+=q; s.cost+=c; return true;
+}
+function sell(g,i,q){
+  const s=g.s[i]; if(g.over||!Number.isInteger(q)||q<1||q>s.sh)return false;
+  s.cost-=s.cost*q/s.sh; s.sh-=q; g.cash+=s.p*q*(1-FEE); if(!s.sh)s.cost=0; return true;
+}
+function spawnerCost(g){return Math.round(1500*Math.pow(1.3,g.spawners)/50)*50}
+function buySpawner(g){const c=spawnerCost(g);if(g.over||g.cash<c)return false;g.cash-=c;g.spawners++;return true}
+function buyWalls(g){const w=WALLS[g.walls+1];if(g.over||!w||g.cash<w.cost)return false;g.cash-=w.cost;g.walls++;return true}
+function endDay(g){
+  const w=WALLS[g.walls];
+  if(g.cash>=200&&Math.random()<w.chance){const l=g.cash*w.take;g.cash-=l;say(g,"raid",`Your base was raided overnight. They took ${money(l)} of your loose cash.`)}
+  else say(g,"info","Quiet night. Nobody found your base.");
+  if(g.spawners){const y=g.spawners*YIELD;g.cash+=y;say(g,"info",`Your spawners earned ${money(y)}.`)}
+  if(g.day>=DAYS){g.over=true;return}
+  g.day++;g.tick=0;g.s.forEach(s=>s.open=s.p);
+}
+function step(g){if(g.over)return;movePrices(g);stepNews(g);if(++g.tick>=DAY)endDay(g)}
+function rank(v){return RANKS.filter(r=>v>=r[0]).pop()[1]}
+function money(v){
+  const a=Math.abs(v),s=v<0?"-$":"$";
+  if(a>=1e9)return s+(a/1e9).toFixed(2)+"B"; if(a>=1e6)return s+(a/1e6).toFixed(2)+"M";
+  return s+a.toLocaleString("en-US",{minimumFractionDigits:a<1000?2:0,maximumFractionDigits:a<1000?2:0});
+}
+const pct=v=>(v>=0?"▲ ":"▼ ")+Math.abs(v*100).toFixed(1)+"%";
+
+/* ---------- Interface ---------- */
+const $=id=>document.getElementById(id);
+const KEY="glaze-street-v1",BEST="glaze-street-best";
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let G=store.get(KEY),resumed=!!(G&&G.s&&G.s.length===STOCKS.length&&!G.over);
+if(!resumed)G=newGame();
+let sel=0,paused=true,speed=1,acc=0,last=0,newsKey="";
+
+STOCKS.forEach((s,i)=>{
+  const b=document.createElement("button");b.className="stock";
+  b.innerHTML=`<span><b><i style="background:${s.c}"></i>${s.t}</b><small class="n">${s.n}</small></span><canvas width="108" height="52"></canvas><span class="r"><span class="p"></span><small class="g"></small></span>`;
+  b.onclick=()=>{sel=i;render()};$("market").append(b);
+});
+const rows=[...document.querySelectorAll(".stock")];
+const cls=v=>v>=0?"up":"down";
+
+function line(ctx,h,w,ht,pad){
+  const lo=Math.min(...h),hi=Math.max(...h),r=(hi-lo)||1;
+  ctx.beginPath();h.forEach((p,i)=>{const x=i/(h.length-1)*w,y=pad+(1-(p-lo)/r)*(ht-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  return{lo,hi,r};
+}
+function drawChart(){
+  const cv=$("chart"),d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+  const s=G.s[sel],w=W-66,pad=16,col=STOCKS[sel].c;
+  const lo=Math.min(...s.h),hi=Math.max(...s.h),r=(hi-lo)||1,Y=p=>pad+(1-(p-lo)/r)*(H-2*pad);
+  x.font="12px Trebuchet MS, sans-serif";x.textBaseline="middle";
+  for(let i=0;i<5;i++){const p=lo+r*i/4,y=Y(p);x.strokeStyle="#5a3229";x.lineWidth=1;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.fillStyle="#d3a896";x.fillText(money(p),w+8,y)}
+  line(x,s.h,w,H,pad);x.strokeStyle=col;x.lineWidth=2.5;x.lineJoin="round";x.stroke();
+  x.lineTo(w,H);x.lineTo(0,H);x.closePath();x.globalAlpha=.13;x.fillStyle=col;x.fill();x.globalAlpha=1;
+  if(s.sh){const a=s.cost/s.sh;if(a>=lo&&a<=hi){const y=Y(a);x.setLineDash([6,5]);x.strokeStyle="#ffeedd";x.lineWidth=1.5;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.setLineDash([]);x.fillStyle="#ffeedd";x.fillText("Your average cost",6,y<26?y+11:y-10)}}
+  const y=Y(s.p);x.lineWidth=5;x.strokeStyle=col;x.beginPath();x.arc(w,y,5,0,7);x.stroke();
+}
+function drawPie(){
+  const total=net(G)||1,R=39,C=2*Math.PI*R;let off=0,out='<circle cx="60" cy="60" r="39" fill="none" stroke="#c98a4e" stroke-width="37"/>',li="";
+  const parts=G.s.map((s,i)=>({t:STOCKS[i].t,c:STOCKS[i].c,v:s.p*s.sh})).filter(p=>p.v>0);
+  parts.push({t:"Cash",c:"#a5705c",v:G.cash});
+  parts.forEach(p=>{const f=p.v/total;out+=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${p.c}" stroke-width="29" stroke-dasharray="${f*C} ${C}" stroke-dashoffset="${-off*C}" transform="rotate(-90 60 60)"/>`;off+=f;li+=`<li><span><i style="background:${p.c}"></i>${p.t}</span><span>${(f*100).toFixed(0)}%</span></li>`});
+  for(let i=0;i<22;i++){const a=i*2.4,q=30+(i*7%19),x=60+Math.cos(a)*q,y=60+Math.sin(a)*q;out+=`<rect x="${x-3}" y="${y-1.1}" width="6" height="2.2" rx="1.1" fill="${["#3a0f22","#fff","#7a2348"][i%3]}" transform="rotate(${i*67} ${x} ${y})"/>`}
+  $("pie").innerHTML=out;$("legend").innerHTML=li;
+}
+const qty=()=>{const v=Number($("qty").value);return Number.isInteger(v)&&v>0?v:0};
+function render(){
+  const n=net(G),s=G.s[sel],m=STOCKS[sel],q=qty(),mb=maxBuy(G,sel);
+  $("net").textContent=money(n);$("cash").textContent=money(G.cash);$("day").textContent=`${G.day} of ${DAYS}`;$("rank").textContent=rank(n);
+  $("clock").style.transform=`scaleX(${G.tick/DAY})`;
+  rows.forEach((b,i)=>{
+    const k=G.s[i],c=k.p/k.open-1;b.setAttribute("aria-pressed",i===sel);
+    b.querySelector(".p").textContent=money(k.p);const g=b.querySelector(".g");g.textContent=pct(c);g.className="g "+cls(c);
+    const cv=b.querySelector("canvas"),x=cv.getContext("2d");x.clearRect(0,0,108,52);line(x,k.h.slice(-DAY),108,52,5);x.strokeStyle=STOCKS[i].c;x.lineWidth=3;x.stroke();
+  });
+  const c=s.p/s.open-1;$("sName").textContent=m.n;$("sDesc").textContent=m.d;$("sPrice").textContent=money(s.p);$("sChg").textContent=pct(c)+" today";$("sChg").className=cls(c);
+  if(s.sh){const g=s.p*s.sh-s.cost;$("own").innerHTML=`You own ${s.sh.toLocaleString()} <span class="${cls(g)}">(${g>=0?"+":""}${money(g)})</span>`}else $("own").textContent="You own none";
+  $("buy").disabled=!q||q>mb;$("sell").disabled=!q||q>s.sh;
+  $("buyInfo").textContent=!q?"Enter a whole number of shares":q>mb?`You can afford ${mb.toLocaleString()}`:`Costs ${money(s.p*q*(1+FEE))} with 0.25% fee`;
+  $("sellInfo").textContent=!q?"":q>s.sh?`You have ${s.sh.toLocaleString()} to sell`:`Pays ${money(s.p*q*(1-FEE))} after 0.25% fee`;
+  const w=WALLS[G.walls],nx=WALLS[G.walls+1];
+  $("risk").innerHTML=`Tonight: <b>${Math.round(w.chance*100)}% raid chance</b>. A raid would take ${money(G.cash*w.take)} of your loose cash. Shares are safe.`;
+  $("spName").textContent=`Spawners: ${G.spawners}`;$("spInfo").textContent=`Each earns ${money(YIELD).replace(".00","")} a night`;
+  $("spBuy").textContent=`Add ${money(spawnerCost(G))}`;$("spBuy").disabled=G.cash<spawnerCost(G);
+  $("wName").textContent=w.n;$("wInfo").textContent=nx?`Next: ${nx.n}, ${Math.round(nx.chance*100)}% raids`:"Fully upgraded";
+  $("wBuy").textContent=nx?`Upgrade ${money(nx.cost)}`:"Maxed";$("wBuy").disabled=!nx||G.cash<nx.cost;
+  $("pause").textContent=paused?"Play":"Pause";
+  document.querySelectorAll("[data-speed]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.speed===speed));
+  const nk=G.news.length+G.news[0].text+G.day;
+  if(nk!==newsKey){newsKey=nk;const L={rumor:"Rumor",fact:"News",raid:"Raid",info:"Server"};$("news").innerHTML=G.news.map(e=>`<li><span class="tag ${e.kind}">${L[e.kind]}</span>${e.text} <small class="muted">Day ${e.day}</small></li>`).join("")}
+  drawPie();drawChart();
+}
+function act(ok){if(ok){store.set(KEY,G)}render()}
+$("buy").onclick=()=>act(buy(G,sel,qty()));
+$("sell").onclick=()=>act(sell(G,sel,qty()));
+$("spBuy").onclick=()=>act(buySpawner(G));
+$("wBuy").onclick=()=>act(buyWalls(G));
+$("qty").oninput=render;
+document.querySelectorAll("[data-pct]").forEach(b=>b.onclick=()=>{
+  const m=maxBuy(G,sel)||G.s[sel].sh;$("qty").value=Math.max(1,Math.floor(m*b.dataset.pct));render();
+});
+document.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;render()});
+$("pause").onclick=()=>{paused=!paused;render()};
+$("help").onclick=()=>intro(true);
+
+function show(html,fn){
+  paused=true;$("dlgBody").innerHTML=html;const d=$("dlg");
+  d.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>{fn(b.dataset.do);d.close()});
+  if(!d.open)d.showModal();render();
+}
+function intro(mid){
+  const best=store.get(BEST);
+  show(`<h2>${mid?"How to play":"Welcome to Glaze Street"}</h2>
+  <p>You have ${DAYS} days to turn ${money(START)} into a server-sized fortune.</p>
+  <ul><li><b>Buy low, sell high.</b> Small random dips tend to bounce back. Drops after bad news usually don't.</li>
+  <li><b>Read server chat.</b> Rumors come true about two times in three. News is always real.</li>
+  <li><b>Don't sleep on cash.</b> Raiders can hit your base each night and take loose cash. Shares are safe.</li>
+  <li><b>Build your base.</b> Spawners earn every night, and walls keep raiders out. Neither counts toward net worth.</li></ul>
+  <p class="muted">Keys: B buys, S sells, Space pauses, 1 to 8 picks a stock.${best?` Your best finish is ${money(best)}.`:""}</p>
+  <button class="go" data-do="go">${mid||resumed?"Keep trading":"Start trading"}</button>
+  ${mid||resumed?'<button style="width:100%;margin-top:8px" data-do="new">Start a new game</button>':""}`,
+  a=>{if(a==="new")restart();paused=false});
+}
+function restart(){G=newGame();sel=0;acc=0;newsKey="";resumed=false;store.set(KEY,G)}
+function finish(){
+  const n=net(G),b=store.get(BEST)||0;if(n>b)store.set(BEST,n);store.del(KEY);
+  show(`<h2>${rank(n)}</h2><p>The season is over. You finished with</p><p class="score">${money(n)}</p>
+  <p>${n>=START?`That is ${(n/START).toFixed(1)} times what you started with.`:"Less than you started with. The raiders say thanks."} ${n>b&&b?"New best!":b?`Your best is still ${money(b)}.`:""}</p>
+  <button class="go" data-do="new">Play again</button>`,()=>{restart();paused=false});
+}
+$("dlg").addEventListener("cancel",e=>{if(G.over)e.preventDefault()});
+$("dlg").addEventListener("close",()=>{if(G.over)restart();paused=false;render()});
+addEventListener("keydown",e=>{
+  if($("dlg").open||e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==="b")$("buy").click();else if(k==="s")$("sell").click();
+  else if(k===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();$("pause").click()}
+  else if(k>="1"&&k<="8"){sel=+k-1;render()}
+});
+addEventListener("resize",render);
+function loop(t){
+  const dt=Math.min(t-last,500);last=t;
+  if(!paused&&!G.over){
+    acc+=dt*speed;let moved=false;
+    while(acc>=500&&!G.over){acc-=500;const d=G.day;step(G);moved=true;if(G.day!==d)store.set(KEY,G)}
+    if(moved)render();
+    if(G.over)finish();
+  }
+  requestAnimationFrame(loop);
+}
+render();intro(false);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
