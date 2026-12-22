@@ -144,6 +144,49 @@ dialog .alt{width:100%;margin-top:8px}
 dialog .alt[data-sure]{background:var(--down);color:#401d00}
 .score{font:400 42px/1.1 var(--round);color:var(--up)}
 
+/* ---------- Rebirths and friends ---------- */
+.bar{height:12px;border-radius:6px;background:var(--choc);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--glaze);transform-origin:left;transform:scaleX(0)}
+#rbGo{width:100%;margin-top:10px}
+#rbGo:not(:disabled){background:var(--up);color:#0c3324}
+.perks{display:grid;gap:8px}
+.perk{text-align:left;padding:11px 14px;font-weight:400}
+.perk b{display:block;font:400 17px/1.3 var(--round);color:var(--glaze)}
+.field{display:block;margin-bottom:12px}
+.field input{display:block;width:100%;margin-top:4px;background:var(--choc);border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+#rForm{display:flex;gap:8px;align-items:flex-end;margin-top:16px}
+#rForm .field{flex:1;margin:0}
+#rForm button{min-height:44px;background:var(--glaze);color:var(--ink)}
+#rCode{text-transform:uppercase;letter-spacing:.2em}
+#rNote{min-height:1.45em;margin:12px 0;color:#ffd76a}
+.code{font:400 54px/1 var(--round);letter-spacing:.12em;color:var(--up);text-align:center;-webkit-user-select:all;user-select:all}
+.crew{list-style:none;padding:0!important;margin:16px 0!important}
+.crew li{display:flex;align-items:center;gap:8px;padding:8px 0;margin:0!important;border-top:1px solid var(--line)}
+.crew li:first-child{border:0}
+.crew i,.mate i{width:12px;height:12px;border-radius:50%;flex:none}
+.final{counter-reset:place}
+.final li::before{counter-increment:place;content:counter(place);width:1.2em;color:var(--muted)}
+.final b{margin-left:auto}
+.final li:first-child{font:400 21px/1.4 var(--round);color:var(--up)}
+.seg.dark{border-color:var(--line);margin-bottom:10px}
+.seg.dark button{flex:1;background:none;color:var(--cream)}
+.seg.dark button[aria-pressed=true]{background:var(--glaze);color:var(--ink)}
+dialog .go+small{display:block;margin-top:8px}
+#board{display:flex;flex-direction:column}
+.mate{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;min-height:54px}
+.mate.me{background:var(--panel2)}
+.mate.off{opacity:.5}
+.mate span{flex:1;min-width:0}
+.mate b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mate b small{font-weight:400}
+.mate button{background:var(--down);color:#401d00}
+#raidInfo{font-size:13px;margin-top:8px}
+#quick{display:none;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#quick button{font-weight:400;padding:6px 11px;min-height:36px}
+.in-room #quick{display:flex}
+.in-room #pause,.in-room [data-speed]{display:none}
+#roomNote{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;background:#ffd76a;color:var(--ink);border-radius:12px;padding:10px 18px;font-weight:700}
+
 @media(pointer:coarse){.keys{display:none}}
 @media(max-width:1120px){main{grid-template-columns:240px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}.side .panel{margin:0}}
 @media(max-width:720px){
@@ -201,10 +244,11 @@ dialog .alt[data-sure]{background:var(--down);color:#401d00}
         <div><button class="big" id="sell">Sell</button><small id="sellInfo"></small></div>
       </div>
     </section>
-    <section class="panel"><h2>Server chat</h2><ul id="news" aria-live="polite"></ul></section>
+    <section class="panel"><h2>Server chat</h2><div id="quick"></div><ul id="news" aria-live="polite"></ul></section>
   </div>
 
   <div class="side">
+    <section class="panel" id="players" hidden><h2>Players</h2><div id="board"></div><p class="muted" id="raidInfo"></p></section>
     <section class="panel">
       <h2>Your donut</h2>
       <div class="pie"><svg id="pie" viewBox="0 0 120 120" role="img" aria-label="Donut chart of what you own"></svg><ul id="legend"></ul></div>
@@ -214,6 +258,9 @@ dialog .alt[data-sure]{background:var(--down);color:#401d00}
       <div class="risk" id="risk"></div>
       <div class="up-row"><div><b id="spName"></b><small id="spInfo"></small></div><button id="spBuy"></button></div>
       <div class="up-row"><div><b id="wName"></b><small id="wInfo"></small></div><button id="wBuy"></button></div>
+    </section>
+    <section class="panel" id="rebirth" hidden>
+      <h2>Rebirth</h2><p id="rbNow"></p><div class="bar"><i id="rbBar"></i></div><small class="muted" id="rbGoal"></small><button id="rbGo">Rebirth</button>
     </section>
   </div>
 </main>
@@ -231,7 +278,7 @@ dialog .alt[data-sure]{background:var(--down);color:#401d00}
       <div class="words">
         <p class="pitch" id="pitch"></p>
         <div class="row">
-          <div class="seg" role="group" aria-label="Game length"><button data-mode="season">20 days</button><button data-mode="endless">Endless</button></div>
+          <div class="seg" role="group" aria-label="Game mode"><button data-mode="season">20 days</button><button data-mode="endless">Endless</button><button data-mode="friends">Friends</button></div>
           <button id="how">How to play</button><button id="fresh" hidden>New game</button>
         </div>
         <p class="facts"><span id="best" hidden></span><span id="munch"></span></p>
@@ -243,6 +290,7 @@ dialog .alt[data-sure]{background:var(--down);color:#401d00}
   <div class="tape" aria-hidden="true"><div id="tape"></div></div>
 </div>
 
+<p id="roomNote" role="status" hidden></p>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
 
 <script>
@@ -267,18 +315,31 @@ const RANKS=[[0,"Dirt Hut Rookie"],[15000,"Stall Owner"],[40000,"Shopkeeper"],[1
 const WALLS=[{n:"No walls",chance:.35,take:.25},{n:"Cobble walls",chance:.25,take:.2,cost:1500},{n:"Obsidian walls",chance:.15,take:.15,cost:6000},{n:"Hidden vault",chance:.05,take:.1,cost:20000}];
 const YIELD=350, PULL=.0009; // PULL: how fast an endless price settles back to its normal level
 
+// What rebirths change. Everyone starts from BASE, and so does every 20-day game and every game with friends.
+const BASE={profit:0,start:START,spawn:1,rumor:.68,fee:FEE,walls:0},FEES=[FEE,.0015,.0005,0];
+const PERKS={ // n: name, max: highest level, d: what level l does
+  start:{n:"Head start",max:60,d:l=>`Begin each life with ${flat(START*3**l)}`},
+  spawn:{n:"Busy spawners",max:30,d:l=>`Spawners earn ${count(2**l)} times as much`},
+  ears:{n:"Good ears",max:3,d:l=>`Rumors come true ${68+8*l}% of the time`},
+  fee:{n:"Auction pass",max:3,d:l=>FEES[l]?`Trading fee drops to ${+(FEES[l]*100).toFixed(2)}%`:"No trading fee at all"},
+  walls:{n:"Old foundations",max:3,d:l=>`Begin each life with ${WALLS[l].n.toLowerCase().replace("hidden","a hidden")}`}
+};
+const goal=n=>1e6*5**n; // net worth needed for the next rebirth
+const boosts=life=>{const l=k=>life.perks[k]||0;return{profit:life.n*.1,start:START*3**l("start"),spawn:2**l("spawn"),rumor:.68+.08*l("ears"),fee:FEES[l("fee")],walls:l("walls")}};
+const lastDay=g=>g.mode==="endless"?Infinity:g.days||DAYS;
+
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const inText=i=>ITEMS[i].n==="TNT"?"TNT":ITEMS[i].n.toLowerCase();
 function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())}
-function newGame(mode){
-  const g={v:3,mode,cash:START,day:1,tick:0,over:false,spawners:0,walls:0,news:[],rumor:null,nextNews:14,
+function newGame(mode,b=BASE){
+  const g={v:3,mode,b:{...b},seq:0,cash:b.start,day:1,tick:0,over:false,spawners:0,walls:b.walls,news:[],rumor:null,nextNews:14,
     s:ITEMS.map(s=>({p:s.p,fair:s.p,open:s.p,base:s.p,h:[],sh:0,cost:0}))};
   for(let i=0;i<DAY;i++) movePrices(g);
   g.s.forEach(s=>s.open=s.p);
   say(g,"info","Welcome to the server. Market is open.");
   return g;
 }
-function say(g,kind,text){g.news.unshift({kind,text,day:g.day});g.news.length=Math.min(g.news.length,40)}
+function say(g,kind,text){g.seq=(g.seq||0)+1;g.news.unshift({kind,text,day:g.day});g.news.length=Math.min(g.news.length,40)}
 function movePrices(g){
   g.s.forEach((s,i)=>{
     const v=ITEMS[i].v,pull=g.mode==="endless"?Math.log(s.base/s.fair)*PULL:0;
@@ -299,32 +360,39 @@ function stepNews(g){
     const text=pick(dir>0?NEWS.up:NEWS.down).replace("{n}",inText(i));
     if(Math.random()<.65){
       shock(g,i,dir,.05);
-      g.rumor={i,dir,text,real:Math.random()<.68,left:12+Math.floor(Math.random()*10)};
+      g.rumor={i,dir,text,real:Math.random()<g.b.rumor,left:12+Math.floor(Math.random()*10)};
       say(g,"rumor",`${text}?`);
     }else{shock(g,i,dir,.12+Math.random()*.16);say(g,"fact",`${text}.`);g.nextNews=12+Math.floor(Math.random()*14)}
   }
 }
 function net(g){return g.cash+g.s.reduce((a,s)=>a+s.p*s.sh,0)}
-function maxBuy(g,i){return Math.max(0,Math.floor(g.cash/(g.s[i].p*(1+FEE))+1e-9))}
+function maxBuy(g,i){return Math.max(0,Math.floor(g.cash/(g.s[i].p*(1+g.b.fee))+1e-9))}
 function buy(g,i,q){
   if(g.over||!Number.isInteger(q)||q<1||q>maxBuy(g,i))return false;
-  const s=g.s[i],c=s.p*q*(1+FEE); g.cash=Math.max(0,g.cash-c); s.sh+=q; s.cost+=c; return true;
+  const s=g.s[i],c=s.p*q*(1+g.b.fee); g.cash=Math.max(0,g.cash-c); s.sh+=q; s.cost+=c; return true;
+}
+function payout(g,i,q){ // the rebirth bonus is on profit only, so buying and selling right back never pays
+  const s=g.s[i],pay=s.p*q*(1-g.b.fee);
+  return{pay,extra:Math.max(0,pay-s.cost*q/s.sh)*g.b.profit||0};
 }
 function sell(g,i,q){
   const s=g.s[i]; if(g.over||!Number.isInteger(q)||q<1||q>s.sh)return false;
-  s.cost-=s.cost*q/s.sh; s.sh-=q; g.cash+=s.p*q*(1-FEE); if(!s.sh)s.cost=0; return true;
+  const {pay,extra}=payout(g,i,q); s.cost-=s.cost*q/s.sh; s.sh-=q; g.cash+=pay+extra; if(!s.sh)s.cost=0; return true;
 }
-const nextPay=g=>g.mode==="endless"?YIELD*Math.pow(1.2,g.spawners):YIELD; // what one more spawner would earn a night
-const nightPay=g=>g.mode==="endless"?YIELD*(Math.pow(1.2,g.spawners)-1)/.2:YIELD*g.spawners;
+const nextPay=g=>(g.mode==="endless"?YIELD*Math.pow(1.2,g.spawners):YIELD)*g.b.spawn; // what one more spawner would earn a night
+const nightPay=g=>(g.mode==="endless"?YIELD*(Math.pow(1.2,g.spawners)-1)/.2:YIELD*g.spawners)*g.b.spawn;
 function spawnerCost(g){return Math.round(1500*Math.pow(1.3,g.spawners)/50)*50}
 function buySpawner(g){const c=spawnerCost(g);if(g.over||g.cash<c)return false;g.cash-=c;g.spawners++;return true}
 function buyWalls(g){const w=WALLS[g.walls+1];if(g.over||!w||g.cash<w.cost)return false;g.cash-=w.cost;g.walls++;return true}
-function endDay(g){
+function night(g){ // raiders, then spawner pay
   const w=WALLS[g.walls];
   if(g.cash>=200&&Math.random()<w.chance){const l=g.cash*w.take;g.cash-=l;say(g,"raid",`Your base was raided overnight. They took ${money(l)} of your loose cash.`)}
   else say(g,"info","Quiet night. Nobody found your base.");
   if(g.spawners){const y=nightPay(g);g.cash+=y;say(g,"info",`Your spawners earned ${money(y)}.`)}
-  if(g.mode!=="endless"&&g.day>=DAYS){g.over=true;return}
+}
+function endDay(g){
+  night(g);
+  if(g.day>=lastDay(g)){g.over=true;return}
   g.day++;g.tick=0;g.s.forEach(s=>s.open=s.p);
 }
 function step(g){if(g.over)return;movePrices(g);stepNews(g);if(++g.tick>=DAY)endDay(g)}
@@ -346,7 +414,7 @@ const pct=v=>(v>=0?"▲ ":"▼ ")+Math.abs(v*100).toFixed(1)+"%";
 /* ---------- Saved games: one slot for the 20-day game, one for endless ---------- */
 const $=id=>document.getElementById(id);
 const KEYS={season:"donut-stocks-season",endless:"donut-stocks-endless"},BEST={season:"donut-stocks-best",endless:"donut-stocks-best-endless"};
-const SEEN="donut-stocks-seen",MODE="donut-stocks-mode",EATEN="donut-stocks-eaten";
+const SEEN="donut-stocks-seen",MODE="donut-stocks-mode",EATEN="donut-stocks-eaten",LIFE="donut-stocks-rebirths",NAME="donut-stocks-name";
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 // Saves made under the game's first name move over once.
 [["glaze-street-v1",KEYS.season],["glaze-street-best",BEST.season],["glaze-street-seen",SEEN]].forEach(([from,to])=>{
@@ -354,17 +422,21 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return 
   if(store.get(to)===null)store.set(to,v);
   store.del(from);
 });
+const life=(l=>({n:Number.isInteger(l.n)?l.n:0,perks:l.perks||{}}))(store.get(LIFE)||{}); // rebirths outlive every game
+const fresh=mode=>newGame(mode,mode==="endless"?boosts(life):BASE);
 function load(mode){
   const g=store.get(KEYS[mode]);
-  if(!(g&&g.s&&g.s.length===ITEMS.length&&!g.over))return newGame(mode);
+  if(!(g&&g.s&&g.s.length===ITEMS.length&&!g.over))return fresh(mode);
+  g.b=mode==="endless"?boosts(life):{...BASE};
   if(g.v!==3){g.v=3;g.mode=mode;g.news=[];g.rumor=null;g.nextNews=14;say(g,"info","Welcome back. Market is open.")} // older saves keep their money and items, not their old chat
   return g;
 }
-let G=load(store.get(MODE)==="endless"?"endless":"season");
+let soloMode=store.get(MODE)==="endless"?"endless":"season",friends=false,G=load(soloMode);
 let sel=0,paused=false,menuUp=true,speed=1,acc=0,last=0,newsKey="",seen=!!(store.get(SEEN)||store.get(BEST.season)),eaten=store.get(EATEN)||0;
 const started=g=>g.day>1||g.tick>0;
-const save=()=>{if(!G.over)store.set(KEYS[G.mode],G)};
-const dayText=()=>G.mode==="endless"?`Day ${G.day}`:`Day ${G.day} of ${DAYS}`;
+const save=()=>{if(!G.over&&G.mode!=="room")store.set(KEYS[G.mode],G)};
+const dayText=()=>G.mode==="endless"?`Day ${G.day}`:`Day ${G.day} of ${lastDay(G)}`;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`); // names come from other people
 const cls=v=>v>=0?"up":"down";
 function record(){ // endless has no finish line, so its best is the richest you have ever been
   if(G.mode!=="endless"||!started(G))return;
@@ -405,9 +477,10 @@ function drawPie(){
   $("pie").innerHTML=out;$("legend").innerHTML=li;
 }
 const qty=()=>{const v=Number($("qty").value);return Number.isInteger(v)&&v>0?v:0};
+const feeText=w=>G.b.fee?` ${w} ${+(G.b.fee*100).toFixed(2)}% fee`:"";
 function render(){
   const n=net(G),s=G.s[sel],q=qty(),mb=maxBuy(G,sel);
-  $("net").textContent=money(n);$("cash").textContent=money(G.cash);$("day").textContent=G.mode==="endless"?G.day:`${G.day} of ${DAYS}`;$("rank").textContent=rank(n);
+  $("net").textContent=money(n);$("cash").textContent=money(G.cash);$("day").textContent=G.mode==="endless"?G.day:`${G.day} of ${lastDay(G)}`;$("rank").textContent=rank(n);
   $("clock").style.transform=`scaleX(${G.tick/DAY})`;
   rows.forEach((b,i)=>{
     const k=G.s[i],c=k.p/k.open-1;b.setAttribute("aria-pressed",i===sel);
@@ -417,33 +490,34 @@ function render(){
   const c=s.p/s.open-1;$("sName").textContent=ITEMS[sel].n;$("sPrice").textContent=money(s.p);$("sChg").textContent=pct(c)+" today";$("sChg").className=cls(c);
   if(s.sh){const g=s.p*s.sh-s.cost;$("own").innerHTML=`You own ${count(s.sh)} <span class="${cls(g)}">(${g>=0?"+":""}${money(g)})</span>`}else $("own").textContent="You own none";
   $("buy").disabled=!q||q>mb;$("sell").disabled=!q||q>s.sh;
-  $("buyInfo").textContent=!q?"Enter a whole number":q>mb?`You can afford ${count(mb)}`:`Costs ${money(s.p*q*(1+FEE))} with 0.25% fee`;
-  $("sellInfo").textContent=!q?"":q>s.sh?`You have ${count(s.sh)} to sell`:`Pays ${money(s.p*q*(1-FEE))} after 0.25% fee`;
+  $("buyInfo").textContent=!q?"Enter a whole number":q>mb?`You can afford ${count(mb)}`:`Costs ${money(s.p*q*(1+G.b.fee))}${feeText("with")}`;
+  $("sellInfo").textContent=!q?"":q>s.sh?`You have ${count(s.sh)} to sell`:(({pay,extra})=>`Pays ${money(pay)}${feeText("after")}${extra?`, plus ${money(extra)} bonus`:""}`)(payout(G,sel,q));
   const w=WALLS[G.walls],nx=WALLS[G.walls+1];
   $("risk").innerHTML=`Tonight: <b>${Math.round(w.chance*100)}% raid chance</b>. A raid would take ${money(G.cash*w.take)} of your loose cash. Your items are safe.`;
-  $("spName").textContent=`Spawners: ${G.spawners}`;$("spInfo").textContent=G.mode!=="endless"?`Each earns ${flat(YIELD)} a night`:G.spawners?`Earning ${flat(nightPay(G))} a night. Next adds ${flat(nextPay(G))}.`:`The first earns ${flat(YIELD)} a night`;
+  $("spName").textContent=`Spawners: ${G.spawners}`;$("spInfo").textContent=G.mode!=="endless"?`Each earns ${flat(YIELD)} a night`:G.spawners?`Earning ${flat(nightPay(G))} a night. Next adds ${flat(nextPay(G))}.`:`The first earns ${flat(nextPay(G))} a night`;
   $("spBuy").textContent=`Add ${money(spawnerCost(G))}`;$("spBuy").disabled=G.cash<spawnerCost(G);
   $("wName").textContent=w.n;$("wInfo").textContent=nx?`Next: ${nx.n}, ${Math.round(nx.chance*100)}% raids`:"Fully upgraded";
   $("wBuy").textContent=nx?`Upgrade ${money(nx.cost)}`:"Maxed";$("wBuy").disabled=!nx||G.cash<nx.cost;
   $("pause").textContent=paused?"Play":"Pause";
   document.querySelectorAll("[data-speed]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.speed===speed));
-  const nk=G.news.length+G.news[0].text+G.day;
-  if(nk!==newsKey){newsKey=nk;const L={rumor:"Rumor",fact:"News",raid:"Raid",info:"Server"};$("news").innerHTML=G.news.map(e=>`<li><span class="tag ${e.kind}">${L[e.kind]}</span>${e.text} <small class="muted">Day ${e.day}</small></li>`).join("")}
+  $("players").hidden=!room;$("toMenu").textContent=room?"Leave":"Menu";if(room)drawBoard();drawRebirth(n);
+  const nk=`${G.mode} ${G.seq} ${G.day}`;
+  if(nk!==newsKey){newsKey=nk;const L={rumor:"Rumor",fact:"News",raid:"Raid",info:"Server"};$("news").innerHTML=G.news.map(e=>{const p=e.kind==="chat"&&room&&room.board.find(x=>x.id===e.who);return `<li><span class="tag ${L[e.kind]?e.kind:""}"${p?` style="background:${colorOf(p.id)}"`:""}>${p?esc(p.name):L[e.kind]||"Player"}</span>${esc(e.text)} <small class="muted">Day ${e.day}</small></li>`}).join("")}
   drawPie();drawChart();
 }
 function act(ok){if(ok)save();render()}
-$("buy").onclick=()=>act(buy(G,sel,qty()));
-$("sell").onclick=()=>act(sell(G,sel,qty()));
-$("spBuy").onclick=()=>act(buySpawner(G));
-$("wBuy").onclick=()=>act(buyWalls(G));
+$("buy").onclick=()=>room?order({t:"buy",i:sel,q:qty()}):act(buy(G,sel,qty()));
+$("sell").onclick=()=>room?order({t:"sell",i:sel,q:qty()}):act(sell(G,sel,qty()));
+$("spBuy").onclick=()=>room?order({t:"spawner"}):act(buySpawner(G));
+$("wBuy").onclick=()=>room?order({t:"walls"}):act(buyWalls(G));
 $("qty").oninput=render;
 document.querySelectorAll("[data-pct]").forEach(b=>b.onclick=()=>{
   const m=maxBuy(G,sel)||G.s[sel].sh;$("qty").value=Math.max(1,Math.floor(m*b.dataset.pct));render();
 });
 document.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;render()});
-$("pause").onclick=()=>{paused=!paused;render()};
+$("pause").onclick=()=>{if(room)return;paused=!paused;render()};
 $("help").onclick=()=>howTo("Keep trading");
-$("toMenu").onclick=()=>setMenu(true);
+$("toMenu").onclick=()=>room?askLeave():setMenu(true);
 
 /* ---------- Start page art ---------- */
 let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647; // fixed seed, so the art is the same every visit
@@ -617,10 +691,10 @@ const ripple=x=>{if(!calm)bars.forEach(b=>b.el.animate([{translate:"0 0",easing:
 /* ---------- Start page ---------- */
 function drawMunch(){$("munch").textContent=eaten?`Donuts eaten: ${eaten}. This one is ${FLAVORS[eaten%FLAVORS.length][0]}.`:"Spin the donut or take a bite."}
 function drawMenu(){
-  const on=started(G),endless=G.mode==="endless",best=store.get(BEST[G.mode]),f=$("fresh");
-  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===G.mode));
+  const on=!friends&&started(G),endless=G.mode==="endless",best=!friends&&store.get(BEST[G.mode]),f=$("fresh");
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===(friends?"friends":G.mode)));
   $("play").textContent=on?"Continue":"Play";$("play").classList.toggle("long",on);
-  $("pitch").textContent=on?`${dayText()}. You're worth ${money(net(G))}.`:endless?`Start with ${money(START)}. There's no last day.`:`Turn ${money(START)} into a fortune in ${DAYS} days.`;
+  $("pitch").textContent=friends?"One live market. Richest friend wins.":on?`${endless&&life.n?`Rebirth ${life.n}, day ${G.day}`:dayText()}. You're worth ${money(net(G))}.`:endless?`${life.n?`Rebirth ${life.n}. `:""}Start with ${flat(G.b.start)}. There's no last day.`:`Turn ${money(START)} into a fortune in ${DAYS} days.`;
   f.hidden=!on;f.textContent="New game";delete f.dataset.sure;
   $("best").hidden=!best;$("best").textContent=!best?"":endless?`Best run: ${money(best.n)} on day ${best.day}`:`Best finish: ${money(best)}, ${rank(best)}`;
   drawMunch();
@@ -633,11 +707,13 @@ function setMenu(up){
   else{paused=false;render()}
 }
 function setMode(mode){
-  if(mode===G.mode)return;
-  save();store.set(MODE,mode);G=load(mode);sel=0;acc=0;newsKey="";drawMenu();render();
+  friends=mode==="friends";
+  if(friends||mode===G.mode){drawMenu();return}
+  save();store.set(MODE,soloMode=mode);G=load(mode);sel=0;acc=0;newsKey="";drawMenu();render();
 }
 function play(){
-  if(!seen&&!started(G))howTo("Start trading",()=>setMenu(false));
+  if(friends)openFriends();
+  else if(!seen&&!started(G))howTo("Start trading",()=>setMenu(false));
   else setMenu(false);
 }
 // The first click asks, the second does it. The short wait stops a double-click from wiping a game.
@@ -649,7 +725,7 @@ function askFirst(b,question,fn){
 $("play").onclick=play;
 $("how").onclick=()=>howTo("Got it");
 $("fresh").onclick=()=>askFirst($("fresh"),`Erase day ${G.day} and start over?`,()=>{restart();setMenu(false)});
-$("tape").onclick=e=>{const s=e.target.closest("[data-i]");if(s){sel=+s.dataset.i;play()}};
+$("tape").onclick=e=>{const s=e.target.closest("[data-i]");if(s){friends=false;sel=+s.dataset.i;play()}};
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 
 /* ---------- Pop-ups ---------- */
@@ -669,11 +745,12 @@ function howTo(label,then){
   <li><b>Read server chat.</b> Rumors come true about two times in three. News is always real.</li>
   <li><b>Don't sleep on cash.</b> Raiders can hit your base each night and take loose cash. Your items are safe.</li>
   <li><b>Build your base.</b> Spawners earn every night, and walls keep raiders out. Neither counts toward net worth.</li>
-  <li><b>Pick your length.</b> Play for ${DAYS} days, or go endless. In endless, prices that fly or crash drift back to normal over a few weeks, and each new spawner earns more than the last.</li></ul>
+  <li><b>Pick a mode.</b> Race the clock for ${DAYS} days, go endless, or play live with friends. In endless, prices that fly or crash drift back to normal over a few weeks, and each new spawner earns more than the last.</li>
+  <li><b>Be reborn.</b> In endless, reach ${money(goal(0))} and you can start over with a boost that lasts forever. Each rebirth needs 5 times more.</li></ul>
   <p class="muted keys">Keys: B buys, S sells, Space pauses, 1 to 8 picks an item.</p>
   <button class="go" data-do="ok">${label}</button>`,then);
 }
-function restart(){G=newGame(G.mode);sel=0;acc=0;newsKey="";save()}
+function restart(){G=fresh(G.mode);sel=0;acc=0;newsKey="";save()}
 function finish(){
   const n=net(G),b=store.get(BEST.season)||0,run=store.get(KEYS.endless);
   if(n>b)store.set(BEST.season,n);store.del(KEYS.season);seen=true;
@@ -688,12 +765,343 @@ function finish(){
   });
 }
 function keepGoing(){ // the finished 20-day game carries on from where it stopped
-  Object.assign(G,{mode:"endless",over:false,day:G.day+1,tick:0});
+  soloMode="endless";Object.assign(G,{mode:"endless",b:boosts(life),over:false,day:G.day+1,tick:0});
   G.s.forEach(s=>{s.base=s.fair;s.open=s.p});
   say(G,"info","Your 20 days are up, but the market stays open.");
   store.set(MODE,"endless");save();record();paused=false;render();
 }
-$("dlg").addEventListener("close",()=>{if(G.over){restart();setMenu(true)}}); // Escape on the final score
+$("dlg").addEventListener("cancel",e=>{if(room&&(room.phase==="lobby"||room.phase==="over"))e.preventDefault()}); // leaving a game takes the Leave button
+$("dlg").addEventListener("close",()=>{
+  if(G.over){restart();setMenu(true)}
+  else if(room&&room.phase==="joining")closeRoom();
+  else if(room?room.phase!=="live":G.mode==="room")leaveRoom();
+}); // Escape on the final score
+
+/* ---------- Rebirths: endless only ---------- */
+const reborn=()=>life.n?`Rebirth ${life.n}`:"First life";
+function drawRebirth(n){
+  const box=$("rebirth");box.hidden=!!room||G.mode!=="endless";if(box.hidden)return;
+  const need=goal(life.n),ready=n>=need;
+  $("rbNow").textContent=life.n?`${reborn()}. Winning sales pay ${life.n*10}% extra profit.`:"Start over with a permanent boost.";
+  $("rbBar").style.transform=`scaleX(${Math.min(1,n/need)})`;
+  $("rbGoal").textContent=ready?"You're ready.":`${money(n)} of ${money(need)} net worth`;
+  $("rbGo").disabled=!ready;
+}
+function askRebirth(){
+  if(net(G)<goal(life.n))return;
+  const cards=Object.entries(PERKS).filter(([k,p])=>(life.perks[k]||0)<p.max).map(([k,p])=>{
+    const l=life.perks[k]||0;return `<button class="perk" data-do="${k}"><b>${p.n}${l?` ${l+1}`:""}</b><span>${p.d(l+1)}</span></button>`}).join("");
+  show(`<h2>Rebirth ${life.n+1}</h2>
+  <p>You go back to day 1. Your cash, items, spawners and walls are gone.</p>
+  <p>For good, you get <b>10% more profit</b> on every winning sale, plus one perk. Pick it to be reborn:</p>
+  <div class="perks">${cards}</div><button class="alt" data-do="no">Not yet</button>`,k=>{if(k!=="no")rebirth(k)});
+}
+function rebirth(perk){
+  if(room||G.mode!=="endless"||!PERKS[perk]||net(G)<goal(life.n))return;
+  record();life.n++;life.perks[perk]=(life.perks[perk]||0)+1;store.set(LIFE,life);
+  restart();say(G,"info",`You were reborn. ${PERKS[perk].n}: ${PERKS[perk].d(life.perks[perk])[0].toLowerCase()+PERKS[perk].d(life.perks[perk]).slice(1)}.`);
+  save();paused=false;render();
+}
+$("rbGo").onclick=askRebirth;
+
+/* ---------- Play with friends ----------
+   One player hosts. The host's page runs the market and checks every order, and the other pages only show what it sends.
+   PeerJS introduces the players to each other by room code, then their browsers talk directly. It loads only when someone uses this. */
+const PEERJS=["https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js","sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu"];
+const PEER_SERVER=window.DONUT_PEER_SERVER||{}; // set this to use your own PeerServer
+const NET=1,SEATS=8,LENGTHS=[5,10,20],PHRASES=["gg","Nice trade!","Who raided me?!","I'm rich!","Buy the dip!","No way!"];
+const HIT=[.6,.45,.3,.15]; // chance that a player's raid gets through each level of walls
+const raidPrice=n=>Math.max(250,Math.round(n*.02));
+const LETTERSET="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0 or 1, which are easy to mix up
+const randomText=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>LETTERSET[b%LETTERSET.length]).join("");
+const tidyName=v=>String(v??"").replace(/[^\p{L}\p{N}\p{Emoji_Presentation} _.'-]/gu,"").replace(/\s+/g," ").trim().slice(0,14)||"Player";
+const tidyCode=v=>String(v??"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
+const colorOf=id=>ITEMS[Math.abs(id|0)%ITEMS.length].c;
+const num=(v,d=0)=>typeof v==="number"&&isFinite(v)?v:d;
+let room=null; // phase: joining, lobby, live or over
+
+function Host(){
+  const h={seats:[],phase:"lobby",days:10,m:null},whole=(v,max)=>Number.isInteger(v)&&v>=0&&v<max;let next=0,timer=0,last=0,due=0;
+  const post=(s,msg)=>{if(s.conn)try{s.conn.send(msg)}catch{}},all=msg=>h.seats.forEach(s=>post(s,msg));
+  const lobby=()=>all({t:"lobby",days:h.days,players:h.seats.map(s=>({id:s.id,name:s.name,life:s.life}))});
+  const wallet=s=>({cash:s.g.cash,spawners:s.g.spawners,walls:s.g.walls,own:s.g.s.map(x=>[x.sh,x.cost]),raid:s.raid});
+  const board=()=>h.seats.map(s=>({id:s.id,name:s.name,life:s.life,on:!!s.conn,net:net(s.g),cash:s.g.cash,walls:s.g.walls})).sort((a,b)=>b.net-a.net);
+  const mail=(s,kind,text,who)=>s.mail.push({kind,text,day:h.m.day,who});
+  const start=s=>post(s,{t:"start",days:h.days,day:h.m.day,tick:h.m.tick,open:h.m.s.map(x=>x.open),h:h.m.s.map(x=>x.h.slice(-120).map(p=>+p.toFixed(3))),me:wallet(s),board:board()});
+  function tick(){
+    const m=h.m;m.news=[];movePrices(m);stepNews(m);
+    m.news.reverse().forEach(n=>h.seats.forEach(s=>mail(s,n.kind,n.text)));
+    h.seats.forEach(s=>s.g.s.forEach((x,i)=>x.p=m.s[i].p));
+    let done=false;
+    if(++m.tick>=DAY){
+      h.seats.forEach(s=>{s.g.news=[];night(s.g);s.g.news.reverse().forEach(n=>mail(s,n.kind,n.text));s.raid=true});
+      if(m.day>=h.days)done=true;else{m.day++;m.tick=0;m.s.forEach(x=>x.open=x.p)}
+    }
+    const b=board(),p=m.s.map(x=>+x.p.toFixed(3)),fresh=m.tick===0;
+    h.seats.forEach(s=>{post(s,{t:"tick",p,day:m.day,tick:m.tick,fresh,news:s.mail,me:wallet(s),board:b});if(s.conn)s.mail=[];else s.mail=s.mail.slice(-20)});
+    if(done){clearInterval(timer);h.phase="over";all({t:"over",board:b})}
+  }
+  h.begin=()=>{
+    if(h.phase==="live"||h.seats.length<2)return;
+    h.seats=h.seats.filter(s=>s.conn);h.m=newGame("room");h.phase="live";
+    h.seats.forEach(s=>{s.g=newGame("room");s.g.s.forEach((x,i)=>x.p=h.m.s[i].p);s.mail=[];s.raid=true;s.said=0});
+    h.seats.forEach(start);last=performance.now();due=0;clearInterval(timer);
+    timer=setInterval(()=>{ // counts real time, so a browser that slows down hidden pages doesn't slow the game
+      const t=performance.now();due=Math.min(due+t-last,10000);last=t;
+      while(due>=500&&h.phase==="live"){due-=500;tick()}
+    },100);
+  };
+  h.setDays=d=>{if(h.phase==="lobby"&&LENGTHS.includes(d)){h.days=d;lobby()}};
+  h.again=()=>{if(h.phase!=="over")return;h.phase="lobby";h.seats=h.seats.filter(s=>s.conn);lobby()};
+  h.stop=()=>{clearInterval(timer);all({t:"bye",why:"The host closed the game."})};
+  h.leave=(conn,forGood)=>{
+    const s=h.seats.find(x=>x.conn===conn);if(!s)return;s.conn=null;
+    if(h.phase==="lobby"){h.seats=h.seats.filter(x=>x!==s);lobby()}
+    else if(h.phase==="live"){if(forGood)s.token=null;h.seats.forEach(o=>mail(o,"info",`${s.name} left.`))}
+  };
+  h.hear=(conn,msg)=>{
+    if(!msg||typeof msg!=="object")return;
+    if(msg.t==="hi"){
+      if(msg.v!==NET){conn.send({t:"bye",why:"You and the host have different versions of the game. Both of you should refresh the page."});return}
+      let s=h.seats.find(x=>x.token&&x.token===msg.token);
+      if(!s){
+        if(h.phase!=="lobby"){conn.send({t:"bye",why:"That game has already started. Ask for a new round."});return}
+        if(h.seats.length>=SEATS){conn.send({t:"bye",why:`That game is full. ${SEATS} players is the most it can take.`});return}
+        let name=tidyName(msg.name),k=2;const base=name;while(h.seats.some(x=>x.name.toLowerCase()===name.toLowerCase()))name=`${base.slice(0,12)} ${k++}`;
+        s={id:next++,token:String(msg.token||"").slice(0,40),name,life:Math.max(0,Math.min(999,num(msg.life)|0)),mail:[],raid:true,said:0};h.seats.push(s);
+      }else if(s.conn&&s.conn!==conn){const old=s.conn;s.conn=null;try{old.close()}catch{}}
+      s.conn=conn;post(s,{t:"you",id:s.id});
+      if(h.phase==="live"){start(s);h.seats.forEach(o=>{if(o!==s)mail(o,"info",`${s.name} is back.`)})}else lobby();
+      return;
+    }
+    const s=h.seats.find(x=>x.conn===conn);if(!s||h.phase!=="live")return;
+    const g=s.g,m=h.m;
+    if((msg.t==="buy"||msg.t==="sell")&&whole(msg.i,ITEMS.length)&&Number.isInteger(msg.q)){
+      if(msg.t==="buy")buy(g,msg.i,Math.min(msg.q,maxBuy(g,msg.i)));else sell(g,msg.i,Math.min(msg.q,g.s[msg.i].sh)); // the price may have moved on the way here
+    }else if(msg.t==="spawner")buySpawner(g);
+    else if(msg.t==="walls")buyWalls(g);
+    else if(msg.t==="say"&&whole(msg.k,PHRASES.length)){
+      const t=performance.now();if(t-s.said<1200)return;s.said=t;h.seats.forEach(o=>mail(o,"chat",PHRASES[msg.k],s.id));
+    }else if(msg.t==="raid"){
+      const v=h.seats.find(x=>x.id===msg.to),price=raidPrice(net(g));if(!v||v===s||!s.raid||g.cash<price)return;
+      s.raid=false;g.cash-=price;
+      if(Math.random()<HIT[v.g.walls]){
+        const l=v.g.cash*WALLS[v.g.walls].take;v.g.cash-=l;g.cash+=l;
+        mail(s,"raid",`You raided ${v.name} and took ${money(l)}.`);mail(v,"raid",`${s.name} raided you and took ${money(l)} of your loose cash.`);
+        h.seats.forEach(o=>{if(o!==s&&o!==v)mail(o,"raid",`${s.name} raided ${v.name}.`)});
+      }else{mail(s,"raid",`Your raid on ${v.name} failed.`);mail(v,"raid",`${s.name} tried to raid you and failed.`)}
+      post(v,{t:"me",me:wallet(v)});
+    }else return;
+    post(s,{t:"me",me:wallet(s)});
+  };
+  return h;
+}
+
+// --- What every player's page does with the host's messages
+function takeWallet(w){
+  if(!w)return;
+  G.cash=num(w.cash);G.spawners=num(w.spawners);G.walls=Math.min(WALLS.length-1,Math.max(0,num(w.walls)|0));room.raid=!!w.raid;
+  if(Array.isArray(w.own))G.s.forEach((s,i)=>{const o=w.own[i]||[];s.sh=num(o[0]);s.cost=num(o[1])});
+}
+const takeBoard=b=>{if(Array.isArray(b))room.board=b.slice(0,SEATS).map(p=>({id:num(p.id),name:tidyName(p.name),life:num(p.life),on:!!p.on,net:num(p.net),cash:num(p.cash),walls:Math.min(3,Math.max(0,num(p.walls)|0))}))};
+function hear(msg){
+  const r=room;if(!r||!msg||typeof msg!=="object")return;
+  r.heard=performance.now();
+  if(msg.t==="you"){r.me=num(msg.id);r.tries=0;clearTimeout(r.wait);roomNote("")}
+  else if(msg.t==="lobby"){
+    r.days=num(msg.days,10);r.players=(Array.isArray(msg.players)?msg.players:[]).slice(0,SEATS).map(p=>({id:num(p.id),name:tidyName(p.name),life:num(p.life)}));
+    if(r.phase!=="lobby"){r.phase="lobby";showLobby()}drawLobby();
+  }else if(msg.t==="start"){
+    const again=r.phase==="live";if(!again)save();
+    G={...newGame("room"),days:num(msg.days,10),day:num(msg.day,1),tick:num(msg.tick),news:again?G.news:[]};
+    G.s.forEach((s,i)=>{const h=((msg.h||[])[i]||[]).map(p=>num(p,1));if(h.length>1)s.h=h;s.p=s.h[s.h.length-1];s.open=num((msg.open||[])[i],s.p)});
+    r.phase="live";takeBoard(msg.board);takeWallet(msg.me);
+    if(!again){say(G,"info",`${G.days} days. Richest player at the end wins.`);sel=0;newsKey="";$("board").innerHTML="";document.body.classList.add("in-room");$("dlg").close();setMenu(false)}
+    render();
+  }else if(msg.t==="tick"&&r.phase==="live"){
+    G.day=num(msg.day,G.day);G.tick=num(msg.tick,G.tick);
+    G.s.forEach((s,i)=>{s.p=num((msg.p||[])[i],s.p);s.h.push(s.p);if(s.h.length>MAXH)s.h.shift();if(msg.fresh)s.open=s.p});
+    (Array.isArray(msg.news)?msg.news:[]).forEach(n=>{say(G,String(n.kind),String(n.text).slice(0,200));Object.assign(G.news[0],{day:num(n.day,G.day),who:n.who})});
+    takeWallet(msg.me);takeBoard(msg.board);roomNote("");render();
+  }else if(msg.t==="me"&&r.phase==="live"){takeWallet(msg.me);render()}
+  else if(msg.t==="over"){r.phase="over";takeBoard(msg.board);showResults()}
+  else if(msg.t==="bye")endRoom(String(msg.why||"The game ended.").slice(0,160));
+}
+const roomNote=t=>{$("roomNote").hidden=!t;$("roomNote").textContent=t};
+const order=msg=>{if(room&&room.phase==="live"&&room.conn)try{room.conn.send(msg)}catch{}};
+
+// --- Connecting
+const loadPeerJS=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{
+  const s=document.createElement("script");[s.src,s.integrity]=PEERJS;s.crossOrigin="anonymous";s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s);
+});
+const peerId=code=>`donut-stocks-${code}`;
+function newRoom(name,code){
+  const key="donut-stocks-seat-"+code;let token="";
+  if(code)try{token=sessionStorage.getItem(key)||"";if(!token){token=randomText(24);sessionStorage.setItem(key,token)}}catch{token=randomText(24)} // lets a refreshed page take its old seat back
+  return{phase:"joining",name,code,token,host:null,peer:null,conn:null,me:-1,days:10,players:[],board:[],raid:false,tries:0,heard:performance.now(),wait:0,beat:0};
+}
+async function hostRoom(name){
+  const r=room=newRoom(name,"");lobbyNote("Setting up the game…");
+  try{await loadPeerJS()}catch{if(room===r)failJoin("Couldn't load the multiplayer library. Check your connection and try again.");return}
+  const open=left=>{
+    if(room!==r)return;
+    const code=randomText(5),peer=r.peer=new Peer(peerId(code),PEER_SERVER);
+    peer.on("open",()=>{
+      if(room!==r||r.host)return;
+      r.code=code;r.host=Host();
+      const self={send:m=>{const copy=JSON.stringify(m);queueMicrotask(()=>{if(room===r)hear(JSON.parse(copy))})}}; // the host plays through the same messages as everyone else
+      r.conn={send:m=>r.host.hear(self,m)};
+      r.host.hear(self,{t:"hi",v:NET,name,life:life.n,token:randomText(24)});
+      r.beat=setInterval(()=>r.host.seats.forEach(s=>{
+        if(!s.conn||s.conn===self)return;
+        if(performance.now()-s.conn.heard>12000){const c=s.conn;r.host.leave(c);try{c.close()}catch{}}else try{s.conn.send({t:"beat"})}catch{}
+      }),2500);
+    });
+    peer.on("connection",conn=>{
+      conn.heard=performance.now();
+      conn.on("data",m=>{if(room!==r||!r.host)return;conn.heard=performance.now();if(m&&m.t==="leave"){r.host.leave(conn,true);return}try{r.host.hear(conn,m)}catch(e){console.warn(e)}});
+      conn.on("close",()=>{if(room===r&&r.host)r.host.leave(conn)});
+      conn.on("error",()=>{});
+    });
+    peer.on("disconnected",()=>setTimeout(()=>{if(room===r&&!peer.destroyed&&peer.disconnected)peer.reconnect()},2000)); // only the introductions stop; games in progress carry on
+    peer.on("error",e=>{
+      if(room!==r||r.host)return;
+      peer.destroy();
+      if(e.type==="unavailable-id"&&left)open(left-1);else failJoin("Couldn't reach the multiplayer service. Try again in a minute.");
+    });
+  };
+  open(3);
+}
+async function joinRoom(name,code){
+  const r=room=newRoom(name,code);lobbyNote("Looking for the game…");
+  try{await loadPeerJS()}catch{if(room===r)failJoin("Couldn't load the multiplayer library. Check your connection and try again.");return}
+  r.beat=setInterval(()=>{
+    if(!r.conn||r.phase==="joining")return;
+    if(performance.now()-r.heard>10000)dropped(r);else try{r.conn.send({t:"beat"})}catch{}
+  },2500);
+  if(room===r)dial(r);
+}
+function dial(r){
+  if(room!==r)return;
+  clearTimeout(r.wait);if(r.peer)r.peer.destroy();
+  const peer=r.peer=new Peer(PEER_SERVER),mine=()=>room===r&&r.peer===peer;
+  r.wait=setTimeout(()=>{if(mine())dropped(r,"Couldn't connect to that game. Some school and work networks block this.")},15000);
+  peer.on("open",()=>{
+    if(!mine())return;
+    const conn=peer.connect(peerId(r.code),{reliable:true,serialization:"json"});
+    conn.on("open",()=>{if(!mine())return;r.conn=conn;r.heard=performance.now();conn.send({t:"hi",v:NET,name:r.name,life:life.n,token:r.token})});
+    conn.on("data",m=>{if(mine())try{hear(m)}catch(e){console.warn(e)}});
+    conn.on("close",()=>{if(mine()&&r.conn===conn)dropped(r)});
+    conn.on("error",()=>{});
+  });
+  peer.on("error",e=>{
+    if(!mine())return;
+    if(e.type==="peer-unavailable")dropped(r,"No game has that code. Check it with your friend.");
+    else if(!r.conn)dropped(r,"Couldn't reach the multiplayer service. Try again in a minute.");
+  });
+}
+function dropped(r,why){
+  if(room!==r||r.host)return;
+  clearTimeout(r.wait);r.conn=null;if(r.peer){const p=r.peer;r.peer=null;p.destroy()}
+  if(r.phase==="joining"){failJoin(why||"The connection dropped. Try again.");return}
+  if(r.phase==="over")return;
+  if(r.phase==="lobby"||++r.tries>8){endRoom("You lost the connection to the host.");return}
+  roomNote("Connection lost. Getting you back in…");r.wait=setTimeout(()=>dial(r),r.tries>1?3000:400);
+}
+function closeRoom(){
+  const r=room;if(!r)return;
+  if(r.host)r.host.stop();else if(r.conn)try{r.conn.send({t:"leave"})}catch{}
+  room=null;clearTimeout(r.wait);clearInterval(r.beat);roomNote("");
+  if(r.peer)setTimeout(()=>r.peer.destroy(),250); // time for the goodbye to go out
+}
+function failJoin(why){closeRoom();lobbyNote(why);document.querySelectorAll("#dlgBody button,#dlgBody input").forEach(b=>b.disabled=false)}
+function leaveRoom(){closeRoom();document.body.classList.remove("in-room");G=load(G.mode==="room"?soloMode:G.mode);sel=0;acc=0;newsKey="";setMenu(true)}
+function endRoom(why){
+  const r=room;if(!r)return;
+  const list=r.board.length?standings(r):"";closeRoom();r.phase="ended";
+  show(`<h2>Game over</h2><p>${esc(why)}</p>${list}<button class="go" data-do="ok">Back to start page</button>`,()=>leaveRoom());
+}
+
+// --- Pop-ups and panels
+const lobbyNote=t=>{const n=$("rNote");if(n)n.textContent=t};
+function openFriends(code=""){
+  show(`<h2>Play with friends</h2>
+  <p>Up to ${SEATS} of you trade in the same live market. You can raid each other, and the richest player at the end wins.</p>
+  <label class="field">Your name<input id="rName" maxlength="14" autocomplete="off" value="${esc(store.get(NAME)||"")}"></label>
+  <button class="go" id="rMake">Create a game</button>
+  <form id="rForm"><label class="field">Or join with a code<input id="rCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(code)}"></label><button>Join</button></form>
+  <p id="rNote" role="status"></p>
+  <small class="muted">Your browsers connect straight to each other, which shares your IP address, so only play with people you know. Everyone starts equal: rebirth boosts don't count here.</small>
+  <button class="alt" data-do="back">Back</button>`,()=>{if(room)closeRoom()});
+  const go=fn=>{const name=tidyName($("rName").value);store.set(NAME,name);document.querySelectorAll("#dlgBody button:not(.alt),#dlgBody input").forEach(b=>b.disabled=true);fn(name)};
+  $("rMake").onclick=()=>go(hostRoom);
+  $("rForm").onsubmit=e=>{e.preventDefault();const c=tidyCode($("rCode").value);if(c.length<5){lobbyNote("Codes have 5 letters and numbers.");return}go(n=>joinRoom(n,c))};
+  $("rCode").oninput=()=>{$("rCode").value=tidyCode($("rCode").value)};
+  (code?$("rName").value?$("rForm").querySelector("button"):$("rName"):$("rName").value?$("rMake"):$("rName")).focus();
+}
+function showLobby(){
+  const r=room,web=/^https?:$/.test(location.protocol);
+  show(`<h2>Your game</h2><p>Friends join with this code:</p><p class="code" id="rShow">${esc(r.code)}</p>
+  <button class="alt" id="rCopy">${web?"Copy invite link":"Copy code"}</button>
+  <ul class="crew" id="rCrew"></ul>
+  ${r.host?`<div class="seg dark" role="group" aria-label="Game length">${LENGTHS.map(d=>`<button data-days="${d}">${d} days</button>`).join("")}</div><button class="go" id="rStart">Start game</button><small class="muted">Keep this page open and on screen. The game runs on your device, so it ends if you leave.</small>`:""}
+  <p id="rNote" role="status"></p><button class="alt" id="rLeave">Leave</button>`);
+  $("rCopy").onclick=async()=>{
+    const text=web?`${location.href.split("#")[0]}#join=${r.code}`:r.code;
+    try{await navigator.clipboard.writeText(text);$("rCopy").textContent="Copied"}catch{lobbyNote(`Copy this: ${text}`)}
+  };
+  $("rLeave").onclick=()=>{$("dlg").close();leaveRoom()};
+  if(r.host){
+    $("rStart").onclick=()=>r.host.begin();
+    document.querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>r.host.setDays(+b.dataset.days));
+  }
+}
+const badge=n=>n?` <small class="muted">Rebirth ${n}</small>`:"";
+function drawLobby(){
+  const r=room;if(!$("rCrew"))return;
+  $("rCrew").innerHTML=r.players.map((p,i)=>`<li><i style="background:${colorOf(p.id)}"></i>${esc(p.name)}${p.id===r.me?" (you)":""}${badge(p.life)}${i?"":' <small class="muted">Host</small>'}</li>`).join("");
+  if(r.host){
+    document.querySelectorAll("[data-days]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.days===r.days));
+    $("rStart").disabled=r.players.length<2;lobbyNote(r.players.length<2?"You need at least one friend to start.":"");
+  }else lobbyNote(`${r.days} days. Waiting for ${r.players[0]?r.players[0].name:"the host"} to start.`);
+}
+function standings(r){return `<ol class="crew final">${r.board.map(p=>`<li><i style="background:${colorOf(p.id)}"></i><span>${esc(p.name)}${p.id===r.me?" (you)":""}</span><b>${money(p.net)}</b></li>`).join("")}</ol>`}
+function showResults(){
+  const r=room,top=r.board[0],won=top&&top.id===r.me;
+  show(`<h2>${won?"You won!":`${esc(top?top.name:"Nobody")} won`}</h2>${standings(r)}<p id="rNote" role="status">${r.host?"":"Waiting for the host. A new round starts here."}</p>
+  ${r.host?'<button class="go" id="rAgain">Play another round</button>':""}<button class="alt" id="rLeave">Leave</button>`);
+  if(r.host)$("rAgain").onclick=()=>r.host.again();
+  $("rLeave").onclick=()=>{$("dlg").close();leaveRoom()};
+}
+function askLeave(){
+  show(`<h2>Leave this game?</h2><p>${room.host?"You're the host, so this ends the game for everyone.":"The others will carry on without you."}</p>
+  <button class="go" data-do="stay">Keep playing</button><button class="alt" data-do="go">Leave</button>`,a=>{if(a==="go")leaveRoom()});
+}
+function askRaid(id){
+  const p=room.board.find(x=>x.id===id);if(!p)return;const price=raidPrice(net(G));
+  show(`<h2>Raid ${esc(p.name)}?</h2><p>Raiders cost <b>${money(price)}</b>. They have a <b>${Math.round(HIT[p.walls]*100)}% chance</b> to get past ${esc(p.name)}'s defenses (${WALLS[p.walls].n.toLowerCase()}).</p>
+  <p>If they do, you get ${Math.round(WALLS[p.walls].take*100)}% of their loose cash. Right now that's about <b>${money(p.cash*WALLS[p.walls].take)}</b>.</p><p class="muted">You can raid once a day.</p>
+  <button class="go" data-do="raid">Send raiders</button><button class="alt" data-do="no">Never mind</button>`,a=>{if(a==="raid")order({t:"raid",to:id})});
+}
+function drawBoard(){ // rows are updated in place, so a click can't miss because the list was redrawn under it
+  const r=room,box=$("board");
+  r.board.forEach((p,i)=>{
+    let row=box.querySelector(`[data-p="${p.id}"]`);
+    if(!row){
+      row=document.createElement("div");row.className="mate";row.dataset.p=p.id;
+      row.innerHTML=`<i style="background:${colorOf(p.id)}"></i><span><b></b><small></small></span><button>Raid</button>`;
+      row.querySelector("b").innerHTML=esc(p.name)+badge(p.life);row.querySelector("button").onclick=()=>askRaid(p.id);
+      if(p.id===r.me){row.classList.add("me");row.querySelector("button").remove()}
+      box.append(row);
+    }
+    row.style.order=i;row.classList.toggle("off",!p.on);
+    row.querySelector("small:last-child").textContent=`${i+1}. ${money(p.net)}${p.on?"":", away"}`;
+    const b=row.querySelector("button");if(b)b.disabled=!r.raid||p.cash<100||G.cash<raidPrice(net(G));
+  });
+  $("raidInfo").textContent=!r.raid?"You've used today's raid.":G.cash<raidPrice(net(G))?`A raid costs ${money(raidPrice(net(G)))} in loose cash.`:"One raid a day. You can only steal loose cash.";
+}
+$("quick").innerHTML=PHRASES.map((p,k)=>`<button data-say="${k}">${p}</button>`).join("");
+$("quick").onclick=e=>{const b=e.target.closest("[data-say]");if(b)order({t:"say",k:+b.dataset.say})};
 
 /* ---------- Input and clock ---------- */
 addEventListener("keydown",e=>{
@@ -712,11 +1120,11 @@ addEventListener("keydown",e=>{
 // After a mouse click, let go of the button. Otherwise Space would press it again (and buy twice) instead of pausing.
 addEventListener("click",e=>{const a=document.activeElement;if(e.detail&&!$("dlg").open&&a&&a.tagName==="BUTTON")a.blur()});
 addEventListener("resize",()=>{drawCandles();render()});
-addEventListener("pagehide",save);
+addEventListener("pagehide",()=>{save();if(room&&room.host)room.host.stop()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 function loop(t){
   const dt=Math.min(t-last,500);last=t;
-  if(!paused&&!menuUp&&!$("dlg").open&&!G.over){
+  if(!room&&G.mode!=="room"&&!paused&&!menuUp&&!$("dlg").open&&!G.over){
     acc+=dt*speed;let moved=false;
     while(acc>=500&&!G.over){acc-=500;const d=G.day;step(G);moved=true;if(G.day!==d){save();record()}}
     if(moved)render();
@@ -726,6 +1134,8 @@ function loop(t){
 }
 drawDonut(true);drawCandles();drawMenu();place();render();requestAnimationFrame(loop);
 setTimeout(()=>{if(menuUp&&!calm&&!toy.drag&&!toy.marks.length){toy.w+=1;wake()}},1500); // a small wobble, to show it moves
+const invite=/^#join=([a-z0-9]{5})$/i.exec(location.hash);
+if(invite){history.replaceState(null,"",location.href.split("#")[0]);setMode("friends");openFriends(tidyCode(invite[1]))}
 </script>
 </body>
 </html>
