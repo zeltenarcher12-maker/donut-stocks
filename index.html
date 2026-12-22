@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff9dc0">
-<title>Glaze Street</title>
+<title>Donut Stocks</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ff8fb8' stroke-width='9'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -30,39 +30,58 @@ header :focus-visible,.sheet :focus-visible{outline-color:var(--ink)}
 .drip{display:block;width:100%;height:34px;margin-top:-1px}
 
 /* ---------- Start page ---------- */
-#menu{--tape:46px;position:fixed;inset:0;z-index:5;overflow:hidden}
+#menu{--tape:46px;position:fixed;inset:0;z-index:5;overflow:hidden;-webkit-user-select:none;user-select:none}
 #menu.gone{visibility:hidden;pointer-events:none;transition:visibility 0s .8s}
 .sheet{position:absolute;inset:0 0 calc(var(--tape) + 34px);z-index:1;background:var(--glaze);color:var(--ink);transition:transform .75s cubic-bezier(.6,0,.2,1)}
 .sheet .drip{position:absolute;top:100%;left:0}
 #menu.gone .sheet{transform:translateY(calc(-100% - 34px))}
+/* --k is how close the pointer is to a candle, from 0 to 1 */
 #candles{position:absolute;inset:0;width:100%;height:100%}
-.title{position:relative;height:100%;overflow:auto;display:flex;padding:20px 16px}
+#candles g{--k:0;transform-box:fill-box;transform-origin:50% 100%;transform:translateY(calc(var(--k)*-34px)) scaleY(calc(1 + var(--k)*.28));transition:transform .35s cubic-bezier(.2,1.7,.4,1),fill .3s}
+#candles .hi{fill:color-mix(in srgb,#fff calc(var(--k)*75%),#ffb9d3)}
+#candles .lo{fill:color-mix(in srgb,#cf3f78 calc(var(--k)*75%),#f284ae)}
+.title{position:relative;height:100%;overflow:hidden auto;display:flex;padding:20px 16px}
 .title-in{margin:auto;display:flex;flex-direction:column;align-items:center;gap:28px}
-.ring{--d:min(88vw,760px,calc(100vh - 306px));position:relative;flex:none;width:var(--d);height:var(--d)}
-#donut{display:block;width:100%;height:100%;overflow:visible}
+.ring{--d:min(88vw,760px,calc(100vh - 306px));position:relative;flex:none;width:var(--d);height:var(--d);touch-action:none;cursor:grab}
+.ring.held{cursor:grabbing}
+#hole{position:absolute;inset:33%;border-radius:50%;background:var(--glaze)}
+#wheel{position:absolute;inset:-4%;overflow:hidden}
+#wheel svg{position:absolute;inset:0;width:100%;height:100%}
+.ring.moving svg{will-change:transform}
 #play{position:absolute;left:36.5%;top:36.5%;width:27%;height:27%;min-height:0;padding:0;border-radius:50%;background:var(--up);color:#0c3324;font:400 calc(var(--d)*.072)/1 var(--round);box-shadow:inset 0 calc(var(--d)*-.016) #0c332433;transition:transform .16s}
 #play.long{font-size:calc(var(--d)*.048)}
 #play:hover{transform:scale(1.07)}
 #play:active{transform:scale(.95)}
+.crumb{position:absolute;z-index:2;pointer-events:none}
 .words{display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
 .pitch{font:400 clamp(17px,2.5vh,22px)/1.3 var(--round);text-wrap:balance}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.row button,.ctl button{background:#fff3;border:2px solid var(--ink);color:var(--ink)}
-.row button[data-sure],.ctl button[aria-pressed=true]{background:var(--ink);color:var(--glaze)}
+.row>button,.ctl button{background:#fff3;border:2px solid var(--ink);color:var(--ink)}
+.row>button[data-sure],.ctl button[aria-pressed=true]{background:var(--ink);color:var(--glaze)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:#fff3;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--glaze)}
+.sheet .seg :focus-visible{outline-color:currentColor;outline-offset:-6px}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 24px}
 .words small{font-size:13px}
 .tape{position:absolute;inset:auto 0 0;height:calc(var(--tape) + 34px);padding-top:34px;background:var(--choc);overflow:hidden;transition:transform .5s cubic-bezier(.6,0,.2,1)}
 #menu.gone .tape{transform:translateY(100%)}
-#tape{display:flex;align-items:center;width:max-content;height:var(--tape);animation:tape 70s linear infinite}
-#tape span{padding:0 20px;white-space:nowrap}
-#tape i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
-#tape b{margin:0 6px}
+#tape{display:flex;width:max-content;height:var(--tape);animation:tape 70s linear infinite}
+.tape:hover #tape{animation-play-state:paused}
+#tape>span{display:flex;align-items:center;padding:0 20px;white-space:nowrap;cursor:pointer}
+#tape>span:hover{background:var(--panel2)}
+#tape i{width:10px;height:10px;border-radius:50%;margin-right:8px}
+#tape b{margin:0 8px 0 6px}
 @keyframes tape{to{transform:translateX(-25%)}}
 .pipe{fill:none;stroke-width:19;stroke-linecap:round;stroke-linejoin:round}
-.pipe.shine{stroke-width:4}
+.pipe .o{stroke-width:24}
+.pipe.wide .o{stroke-width:36}
+.pipe.shine,.pipe.shine .o{stroke-width:4}
 .pipe path{animation:pipe .5s ease-in-out backwards;animation-delay:calc(.15s + var(--i)*60ms)}
 @keyframes pipe{from{stroke-dasharray:1 3;stroke-dashoffset:1.02}to{stroke-dasharray:1 3;stroke-dashoffset:0}}
-.sprinkle{animation:land .3s ease-in both;animation-delay:calc(.75s + var(--w)*.6s)}
+.sprinkle{animation:land .3s ease-in backwards;animation-delay:calc(.75s + var(--w)*.6s)}
 @keyframes land{from{opacity:0;transform:scale(2.6)}}
+.still .pipe path,.still .sprinkle{animation:none}
 
 /* ---------- Game ---------- */
 header{background:var(--glaze);color:var(--ink);padding:14px 20px 6px;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
@@ -122,6 +141,7 @@ dialog h2{font:400 29px/1.1 var(--round);color:var(--glaze);margin-bottom:12px}
 dialog p,dialog ul{margin:0 0 12px} dialog ul{padding-left:20px} dialog li{margin-bottom:6px}
 dialog .go{background:var(--glaze);color:var(--ink);width:100%;font:400 18px var(--round);min-height:50px}
 dialog .alt{width:100%;margin-top:8px}
+dialog .alt[data-sure]{background:var(--down);color:#401d00}
 .score{font:400 42px/1.1 var(--round);color:var(--up)}
 
 @media(pointer:coarse){.keys{display:none}}
@@ -134,7 +154,7 @@ dialog .alt{width:100%;margin-top:8px}
   .side{grid-template-columns:minmax(0,1fr);gap:12px}.panel{margin-bottom:12px}#chart{height:220px}.head .r{text-align:left}
 }
 @media(max-height:559px) and (min-width:600px){
-  .title-in{flex-direction:row;gap:36px}.ring{--d:min(46vw,calc(100vh - 124px))}
+  .title-in{flex-direction:row;gap:32px}.ring{--d:min(44vw,calc(100vh - 124px))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -146,7 +166,7 @@ dialog .alt{width:100%;margin-top:8px}
 
 <div id="game" inert>
 <header>
-  <h1>Glaze Street</h1>
+  <h1>Donut Stocks</h1>
   <div class="stat"><span>Net worth</span><b id="net"></b></div>
   <div class="stat"><span>Loose cash</span><b id="cash"></b></div>
   <div class="stat"><span>Day</span><b id="day"></b></div>
@@ -200,17 +220,21 @@ dialog .alt{width:100%;margin-top:8px}
 </div>
 
 <div id="menu">
-  <div class="sheet">
+  <div class="sheet" id="sheet">
     <svg id="candles" aria-hidden="true"></svg>
     <div class="title"><div class="title-in">
-      <div class="ring">
-        <h1><svg id="donut" viewBox="-300 -300 600 600" role="img" aria-label="Glaze Street"></svg></h1>
+      <div class="ring" id="ring">
+        <div id="hole"></div>
+        <h1 id="wheel" aria-label="Donut Stocks"><svg id="shade" viewBox="-324 -324 648 648" aria-hidden="true"></svg><svg id="donut" viewBox="-324 -324 648 648" aria-hidden="true"></svg></h1>
         <button id="play">Play</button>
       </div>
       <div class="words">
         <p class="pitch" id="pitch"></p>
-        <div class="row"><button id="how">How to play</button><button id="fresh" hidden>New game</button></div>
-        <p id="best" hidden></p>
+        <div class="row">
+          <div class="seg" role="group" aria-label="Game length"><button data-mode="season">20 days</button><button data-mode="endless">Endless</button></div>
+          <button id="how">How to play</button><button id="fresh" hidden>New game</button>
+        </div>
+        <p class="facts"><span id="best" hidden></span><span id="munch"></span></p>
         <small>Fan-made. Not affiliated with Donut SMP, Mojang or Microsoft. No real money.</small>
       </div>
     </div></div>
@@ -231,7 +255,7 @@ const ITEMS=[ // n: name, c: color, p: starting price, v: how wildly it swings
   {n:"Kelp",c:"#6fd08c",p:12,v:.005},
   {n:"Obsidian",c:"#7f8cff",p:88,v:.010},
   {n:"TNT",c:"#ff6f61",p:46,v:.019},
-  {n:"Glider Wings",c:"#b79bff",p:210,v:.014},
+  {n:"Elytra",c:"#b79bff",p:210,v:.014},
   {n:"Golden Apples",c:"#ffd257",p:67,v:.009},
   {n:"Donuts",c:"#ff8fc0",p:320,v:.006}
 ];
@@ -239,16 +263,16 @@ const NEWS={
   up:["The biggest clan on the server is stockpiling {n}","A streamer just bought every stack of {n}","Players are panic-buying {n}","A mega-build needs whole chests of {n}","An update just made {n} harder to get"],
   down:["Someone is flooding the auction house with {n}","A dupe glitch is pumping out free {n}","Raiders are dumping stolen {n} for cheap","A new farm makes {n} way too easy to get","The richest player is selling off all their {n}"]
 };
-const RANKS=[[0,"Dirt Hut Rookie"],[15000,"Stall Owner"],[40000,"Shopkeeper"],[100000,"Auction Shark"],[300000,"Donut Baron"],[1000000,"Server Legend"]];
+const RANKS=[[0,"Dirt Hut Rookie"],[15000,"Stall Owner"],[40000,"Shopkeeper"],[100000,"Auction Shark"],[300000,"Donut Baron"],[1e6,"Server Legend"],[5e6,"Donut Tycoon"],[5e7,"Economy Breaker"],[1e9,"Donut Billionaire"],[1e12,"Server Owner"]];
 const WALLS=[{n:"No walls",chance:.35,take:.25},{n:"Cobble walls",chance:.25,take:.2,cost:1500},{n:"Obsidian walls",chance:.15,take:.15,cost:6000},{n:"Hidden vault",chance:.05,take:.1,cost:20000}];
-const YIELD=350;
+const YIELD=350, PULL=.0009; // PULL: how fast an endless price settles back to its normal level
 
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const inText=i=>ITEMS[i].n==="TNT"?"TNT":ITEMS[i].n.toLowerCase();
 function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())}
-function newGame(){
-  const g={v:2,cash:START,day:1,tick:0,over:false,spawners:0,walls:0,news:[],rumor:null,nextNews:14,
-    s:ITEMS.map(s=>({p:s.p,fair:s.p,open:s.p,h:[],sh:0,cost:0}))};
+function newGame(mode){
+  const g={v:3,mode,cash:START,day:1,tick:0,over:false,spawners:0,walls:0,news:[],rumor:null,nextNews:14,
+    s:ITEMS.map(s=>({p:s.p,fair:s.p,open:s.p,base:s.p,h:[],sh:0,cost:0}))};
   for(let i=0;i<DAY;i++) movePrices(g);
   g.s.forEach(s=>s.open=s.p);
   say(g,"info","Welcome to the server. Market is open.");
@@ -257,8 +281,8 @@ function newGame(){
 function say(g,kind,text){g.news.unshift({kind,text,day:g.day});g.news.length=Math.min(g.news.length,40)}
 function movePrices(g){
   g.s.forEach((s,i)=>{
-    const v=ITEMS[i].v;
-    s.fair=Math.max(ITEMS[i].p*.08,s.fair*Math.exp(gauss()*v*.2+.0002));
+    const v=ITEMS[i].v,pull=g.mode==="endless"?Math.log(s.base/s.fair)*PULL:0;
+    s.fair=Math.max(ITEMS[i].p*.08,s.fair*Math.exp(gauss()*v*.2+.0002+pull));
     s.p=Math.max(.5,s.p*Math.exp(Math.log(s.fair/s.p)*.09+gauss()*v*1.35));
     s.h.push(s.p); if(s.h.length>MAXH) s.h.shift();
   });
@@ -290,6 +314,8 @@ function sell(g,i,q){
   const s=g.s[i]; if(g.over||!Number.isInteger(q)||q<1||q>s.sh)return false;
   s.cost-=s.cost*q/s.sh; s.sh-=q; g.cash+=s.p*q*(1-FEE); if(!s.sh)s.cost=0; return true;
 }
+const nextPay=g=>g.mode==="endless"?YIELD*Math.pow(1.2,g.spawners):YIELD; // what one more spawner would earn a night
+const nightPay=g=>g.mode==="endless"?YIELD*(Math.pow(1.2,g.spawners)-1)/.2:YIELD*g.spawners;
 function spawnerCost(g){return Math.round(1500*Math.pow(1.3,g.spawners)/50)*50}
 function buySpawner(g){const c=spawnerCost(g);if(g.over||g.cash<c)return false;g.cash-=c;g.spawners++;return true}
 function buyWalls(g){const w=WALLS[g.walls+1];if(g.over||!w||g.cash<w.cost)return false;g.cash-=w.cost;g.walls++;return true}
@@ -297,30 +323,53 @@ function endDay(g){
   const w=WALLS[g.walls];
   if(g.cash>=200&&Math.random()<w.chance){const l=g.cash*w.take;g.cash-=l;say(g,"raid",`Your base was raided overnight. They took ${money(l)} of your loose cash.`)}
   else say(g,"info","Quiet night. Nobody found your base.");
-  if(g.spawners){const y=g.spawners*YIELD;g.cash+=y;say(g,"info",`Your spawners earned ${money(y)}.`)}
-  if(g.day>=DAYS){g.over=true;return}
+  if(g.spawners){const y=nightPay(g);g.cash+=y;say(g,"info",`Your spawners earned ${money(y)}.`)}
+  if(g.mode!=="endless"&&g.day>=DAYS){g.over=true;return}
   g.day++;g.tick=0;g.s.forEach(s=>s.open=s.p);
 }
 function step(g){if(g.over)return;movePrices(g);stepNews(g);if(++g.tick>=DAY)endDay(g)}
 function rank(v){return RANKS.filter(r=>v>=r[0]).pop()[1]}
 function money(v){
   const a=Math.abs(v),s=v<0?"-$":"$";
-  if(a>=1e9)return s+(a/1e9).toFixed(2)+"B"; if(a>=1e6)return s+(a/1e6).toFixed(2)+"M";
-  return s+a.toLocaleString("en-US",{minimumFractionDigits:a<1000?2:0,maximumFractionDigits:a<1000?2:0});
+  return s+(big(a)||a.toLocaleString("en-US",{minimumFractionDigits:a<1000?2:0,maximumFractionDigits:a<1000?2:0}));
 }
+const UNITS=["M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+function big(a){ // 1,234,567 becomes 1.23M. Empty below a million.
+  if(a<999999.5)return "";
+  const i=Math.floor(Math.log10(a)/3+1e-9)-2;
+  return UNITS[i]?(a/10**(3*i+6)).toFixed(2)+UNITS[i]:a.toExponential(2);
+}
+const count=n=>big(n)||n.toLocaleString("en-US");
+const flat=v=>money(Math.round(v)).replace(".00","");
 const pct=v=>(v>=0?"▲ ":"▼ ")+Math.abs(v*100).toFixed(1)+"%";
 
-/* ---------- Saved game ---------- */
+/* ---------- Saved games: one slot for the 20-day game, one for endless ---------- */
 const $=id=>document.getElementById(id);
-const KEY="glaze-street-v1",BEST="glaze-street-best",SEEN="glaze-street-seen";
+const KEYS={season:"donut-stocks-season",endless:"donut-stocks-endless"},BEST={season:"donut-stocks-best",endless:"donut-stocks-best-endless"};
+const SEEN="donut-stocks-seen",MODE="donut-stocks-mode",EATEN="donut-stocks-eaten";
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
-let G=store.get(KEY);
-if(!(G&&G.s&&G.s.length===ITEMS.length&&!G.over))G=newGame();
-else if(G.v!==2){G.v=2;G.news=[];G.rumor=null;G.nextNews=14;say(G,"info","Welcome back. Market is open.")} // older saves keep their money and items, not their old chat
-let sel=0,paused=false,menuUp=true,speed=1,acc=0,last=0,newsKey="",seen=!!(store.get(SEEN)||store.get(BEST));
-const begun=()=>G.day>1||G.tick>0;
-const save=()=>{if(!G.over)store.set(KEY,G)};
+// Saves made under the game's first name move over once.
+[["glaze-street-v1",KEYS.season],["glaze-street-best",BEST.season],["glaze-street-seen",SEEN]].forEach(([from,to])=>{
+  const v=store.get(from);if(v===null)return;
+  if(store.get(to)===null)store.set(to,v);
+  store.del(from);
+});
+function load(mode){
+  const g=store.get(KEYS[mode]);
+  if(!(g&&g.s&&g.s.length===ITEMS.length&&!g.over))return newGame(mode);
+  if(g.v!==3){g.v=3;g.mode=mode;g.news=[];g.rumor=null;g.nextNews=14;say(g,"info","Welcome back. Market is open.")} // older saves keep their money and items, not their old chat
+  return g;
+}
+let G=load(store.get(MODE)==="endless"?"endless":"season");
+let sel=0,paused=false,menuUp=true,speed=1,acc=0,last=0,newsKey="",seen=!!(store.get(SEEN)||store.get(BEST.season)),eaten=store.get(EATEN)||0;
+const started=g=>g.day>1||g.tick>0;
+const save=()=>{if(!G.over)store.set(KEYS[G.mode],G)};
+const dayText=()=>G.mode==="endless"?`Day ${G.day}`:`Day ${G.day} of ${DAYS}`;
 const cls=v=>v>=0?"up":"down";
+function record(){ // endless has no finish line, so its best is the richest you have ever been
+  if(G.mode!=="endless"||!started(G))return;
+  const n=net(G),b=store.get(BEST.endless);if(!b||n>b.n)store.set(BEST.endless,{n,day:G.day});
+}
 
 /* ---------- Game screen ---------- */
 ITEMS.forEach((s,i)=>{
@@ -358,7 +407,7 @@ function drawPie(){
 const qty=()=>{const v=Number($("qty").value);return Number.isInteger(v)&&v>0?v:0};
 function render(){
   const n=net(G),s=G.s[sel],q=qty(),mb=maxBuy(G,sel);
-  $("net").textContent=money(n);$("cash").textContent=money(G.cash);$("day").textContent=`${G.day} of ${DAYS}`;$("rank").textContent=rank(n);
+  $("net").textContent=money(n);$("cash").textContent=money(G.cash);$("day").textContent=G.mode==="endless"?G.day:`${G.day} of ${DAYS}`;$("rank").textContent=rank(n);
   $("clock").style.transform=`scaleX(${G.tick/DAY})`;
   rows.forEach((b,i)=>{
     const k=G.s[i],c=k.p/k.open-1;b.setAttribute("aria-pressed",i===sel);
@@ -366,13 +415,13 @@ function render(){
     const x=b.querySelector("canvas").getContext("2d");x.clearRect(0,0,300,44);line(x,k.h.slice(-DAY),300,44,4);x.strokeStyle=ITEMS[i].c;x.lineWidth=3;x.lineJoin="round";x.stroke();
   });
   const c=s.p/s.open-1;$("sName").textContent=ITEMS[sel].n;$("sPrice").textContent=money(s.p);$("sChg").textContent=pct(c)+" today";$("sChg").className=cls(c);
-  if(s.sh){const g=s.p*s.sh-s.cost;$("own").innerHTML=`You own ${s.sh.toLocaleString()} <span class="${cls(g)}">(${g>=0?"+":""}${money(g)})</span>`}else $("own").textContent="You own none";
+  if(s.sh){const g=s.p*s.sh-s.cost;$("own").innerHTML=`You own ${count(s.sh)} <span class="${cls(g)}">(${g>=0?"+":""}${money(g)})</span>`}else $("own").textContent="You own none";
   $("buy").disabled=!q||q>mb;$("sell").disabled=!q||q>s.sh;
-  $("buyInfo").textContent=!q?"Enter a whole number":q>mb?`You can afford ${mb.toLocaleString()}`:`Costs ${money(s.p*q*(1+FEE))} with 0.25% fee`;
-  $("sellInfo").textContent=!q?"":q>s.sh?`You have ${s.sh.toLocaleString()} to sell`:`Pays ${money(s.p*q*(1-FEE))} after 0.25% fee`;
+  $("buyInfo").textContent=!q?"Enter a whole number":q>mb?`You can afford ${count(mb)}`:`Costs ${money(s.p*q*(1+FEE))} with 0.25% fee`;
+  $("sellInfo").textContent=!q?"":q>s.sh?`You have ${count(s.sh)} to sell`:`Pays ${money(s.p*q*(1-FEE))} after 0.25% fee`;
   const w=WALLS[G.walls],nx=WALLS[G.walls+1];
   $("risk").innerHTML=`Tonight: <b>${Math.round(w.chance*100)}% raid chance</b>. A raid would take ${money(G.cash*w.take)} of your loose cash. Your items are safe.`;
-  $("spName").textContent=`Spawners: ${G.spawners}`;$("spInfo").textContent=`Each earns ${money(YIELD).replace(".00","")} a night`;
+  $("spName").textContent=`Spawners: ${G.spawners}`;$("spInfo").textContent=G.mode!=="endless"?`Each earns ${flat(YIELD)} a night`:G.spawners?`Earning ${flat(nightPay(G))} a night. Next adds ${flat(nextPay(G))}.`:`The first earns ${flat(YIELD)} a night`;
   $("spBuy").textContent=`Add ${money(spawnerCost(G))}`;$("spBuy").disabled=G.cash<spawnerCost(G);
   $("wName").textContent=w.n;$("wInfo").textContent=nx?`Next: ${nx.n}, ${Math.round(nx.chance*100)}% raids`:"Fully upgraded";
   $("wBuy").textContent=nx?`Upgrade ${money(nx.cost)}`:"Maxed";$("wBuy").disabled=!nx||G.cash<nx.cost;
@@ -400,10 +449,14 @@ $("toMenu").onclick=()=>setMenu(true);
 let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647; // fixed seed, so the art is the same every visit
 // Title letters as [width, path] in a box 72 tall. M, L and C commands only, so bend() can wrap them around the donut.
 const LETTERS={
-  G:[56,"M52 15C43 -3 0 -7 0 36C0 79 56 78 56 43L33 43"],L:[46,"M3 0L3 72L46 72"],A:[56,"M0 72L28 0L56 72M12 49L44 49"],
-  Z:[56,"M3 0L53 0L3 72L56 72"],E:[50,"M48 0L3 0L3 72L50 72M3 36L42 36"],S:[54,"M52 14C46 -5 4 -6 4 18C4 41 54 31 54 54C54 79 5 77 0 58"],
-  T:[56,"M0 0L56 0M28 0L28 72"],R:[54,"M3 72L3 0L29 0C60 0 60 40 29 40L3 40M29 40L54 72"]
+  D:[55,"M3 0L3 72L22 72C66 72 66 0 22 0L3 0"],O:[69,"M34.5 8.5C-0.2 8.5 -0.2 63.5 34.5 63.5C69.2 63.5 69.2 8.5 34.5 8.5"],
+  N:[56,"M3 72L3 0L53 72L53 0"],U:[56,"M3 0L3 42C3 82 53 82 53 42L53 0"],T:[56,"M0 0L56 0M28 0L28 72"],
+  S:[54,"M52 14C46 -5 4 -6 4 18C4 41 54 31 54 54C54 79 5 77 0 58"],C:[54,"M53 15C44 -4 0 -8 0 36C0 80 44 76 53 57"],K:[53,"M3 0L3 72M50 0L4 44M21 28L53 72"]
 };
+const FLAVORS=[ // name, icing, letters, shine, shadow. Finish a donut to get the next one.
+  ["chocolate","#3b1917","#ff9dc0","#ffd9e7","#1a0806"],["blueberry","#403e9e","#dfe2ff","#ffffff","#232263"],["mint","#1d7a5f","#e2ffef","#ffffff","#0c4535"],
+  ["cherry","#b3224f","#ffe3ec","#ffffff","#74102f"],["vanilla","#fff0d6","#8a3b2a","#c8735d","#dcc093"],["golden","#f0b429","#5a2a10","#a8652f","#b57c10"]
+];
 const RING=194;
 function bend(d,x0,low,pts){
   let px=0,py=0,out="";
@@ -420,91 +473,225 @@ function bend(d,x0,low,pts){
   });
   return out;
 }
-function word(str,low,first,pts){
-  const w=[...str].map(c=>LETTERS[c]);let x=-w.reduce((a,l)=>a+l[0]+26,-26)/2;
-  return w.map((l,i)=>{const p=`<path style="--i:${first+i}" pathLength="1" d="${bend(l[1],x,low,pts)}"/>`;x+=l[0]+26;return p}).join("");
-}
-function drawDonut(){
-  const pts=[],title=word("GLAZE",false,0,pts)+word("STREET",true,5,pts),spots=[];
+const ART=(()=>{
+  const pts=[],minis=[]; // every letter O is a mini donut
+  const word=(str,low,first)=>{
+    let x=-[...str].reduce((a,c)=>a+LETTERS[c][0]+26,-26)/2;
+    return [...str].map((c,i)=>{
+      const own=[],path=`<path class="${c==="O"?"o":"l"}" style="--i:${first+i}" pathLength="1" d="${bend(LETTERS[c][1],x,low,own)}"/>`;
+      if(c==="O")minis.push({path,own});else pts.push(...own);
+      x+=LETTERS[c][0]+26;return path;
+    }).join("");
+  };
+  const title=word("DONUT",false,0)+word("STOCKS",true,5),round=minis.flatMap(m=>m.own),spots=[];
   const edge=f=>{let p="";for(let i=0;i<180;i++){const a=i/90*Math.PI,r=f(a);p+=(i?"L":"M")+(Math.sin(a)*r).toFixed(1)+" "+(-Math.cos(a)*r).toFixed(1)}return p+"Z"};
   const icing=edge(a=>265+5*Math.sin(5*a+1)+4*Math.sin(9*a)+2*Math.sin(14*a+2))+edge(a=>121+3*Math.sin(4*a)+3*Math.sin(7*a+1));
   const far=(list,x,y,d)=>list.every(p=>Math.hypot(p[0]-x,p[1]-y)>d);
+  const dash=(x,y,l,h,c)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(rnd()*180)})"><rect class="sprinkle" style="--w:${rnd().toFixed(2)}" x="${-l/2}" y="${-h/2}" width="${l}" height="${h}" rx="${h/2}" fill="${c}"/></g>`;
   seed=7;
   for(let n=0;n<2500;n++){
     const a=rnd()*2*Math.PI,r=137+rnd()*112,x=Math.sin(a)*r,y=-Math.cos(a)*r;
-    if(far(spots,x,y,33)&&far(pts,x,y,23))spots.push([x,y]);
+    if(far(spots,x,y,33)&&far(pts,x,y,23)&&far(round,x,y,31))spots.push([x,y]);
   }
-  $("donut").innerHTML=`<circle r="102" fill="#ff9dc0"/><g fill="none">
-    <circle r="195" cy="16" stroke="#e8669a" stroke-width="190"/><circle r="195" stroke="#dca05c" stroke-width="190"/>
-    <circle r="284" stroke="#bd7c3c" stroke-width="12"/><circle r="106" stroke="#bd7c3c" stroke-width="12"/></g>
-    <path d="${icing}" fill="#3b1917" fill-rule="evenodd"/>
-    ${spots.map(([x,y],i)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(rnd()*180)})"><rect class="sprinkle" style="--w:${rnd().toFixed(2)}" x="-11" y="-4" width="22" height="8" rx="4" fill="${ITEMS[i%8].c}"/></g>`).join("")}
-    <g class="pipe" stroke="#1a0806" transform="translate(0 6)">${title}</g>
-    <g class="pipe" stroke="#ff9dc0">${title}</g>
-    <g class="pipe shine" stroke="#ffd9e7" transform="translate(-3 -4)">${title}</g>`;
-}
-function drawCandles(){
-  const {width:W,height:H}=$("candles").getBoundingClientRect(),n=Math.max(8,Math.round(W/52)),g=W/n;let y=H*.84,out="";
-  seed=11;
-  for(let i=0;i<n;i++){
-    const c=H*(.84-.7*(i+1)/n)+(rnd()-.5)*H*.22,t=Math.min(y,c),h=Math.max(30,Math.abs(c-y)),x=g*(i+.5),a=8+rnd()*26,b=8+rnd()*26;
-    out+=`<g fill="${c<=y?"#ffb9d3":"#f284ae"}"><rect x="${x-2}" y="${t-a}" width="4" height="${h+a+b}" rx="2"/><rect x="${x-13}" y="${t}" width="26" height="${h}" rx="13"/></g>`;
-    y=c;
-  }
-  $("candles").innerHTML=out;
+  return{title,icing,minis:minis.map(m=>m.path).join(""),
+    sprinkles:spots.map(([x,y],i)=>dash(x,y,22,8,ITEMS[i%8].c)).join(""),
+    dots:minis.map(m=>[1,5,9,13,17,21,25].map((k,i)=>dash(...m.own[k],10,4,["#7fdcff","#ffd257","#ff6f61","#6fd08c","#b79bff"][i%5])).join("")).join("")};
+})();
+function drawDonut(animated){
+  const [,ice,ink,shine,dark]=FLAVORS[eaten%FLAVORS.length],box='x="-324" y="-324" width="648" height="648"';
+  const hoop=r=>`M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`,mask=(id,cut)=>`<mask id="${id}" maskUnits="userSpaceOnUse" ${box}><rect ${box} fill="#fff"/><g id="${cut}"></g></mask>`;
+  $("shade").innerHTML='<circle id="shadow" r="195" fill="none" stroke="#e8669a" stroke-width="190"/>';
+  $("donut").innerHTML=`<defs>${mask("mDough","cutDough")}${mask("mIcing","cutIcing")}<clipPath id="hoop"><path clip-rule="evenodd" d="${hoop(290)}${hoop(100)}"/></clipPath></defs>
+    <g id="dough"><g fill="none"><circle r="195" stroke="#dca05c" stroke-width="190"/><circle r="284" stroke="#bd7c3c" stroke-width="12"/><circle r="106" stroke="#bd7c3c" stroke-width="12"/></g><g id="inside" fill="#f8dfae" clip-path="url(#hoop)"></g></g>
+    <g id="icing"${animated?"":' class="still"'}><path d="${ART.icing}" fill="${ice}" fill-rule="evenodd"/>${ART.sprinkles}
+      <g class="pipe wide" stroke="${dark}" transform="translate(0 6)">${ART.title}</g><g class="pipe wide" stroke="#dca05c">${ART.minis}</g>
+      <g class="pipe" stroke="${ink}">${ART.title}</g><g class="pipe shine" stroke="${shine}" transform="translate(-3 -4)">${ART.title}</g>${ART.dots}</g>`;
 }
 
+/* ---------- The donut is a toy: drag to spin it, click to bite it ---------- */
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const GRID=[];for(let r=118;r<285;r+=33)for(let i=0;i<60;i++){const a=i/30*Math.PI;GRID.push([Math.sin(a)*r,-Math.cos(a)*r])} // sample points, to know how much is left
+const toy={a:0,w:0,x:0,drag:null,hover:null,roll:null,busy:false,on:false,t:0,marks:[],left:GRID}; // a: angle, w: spin speed, x: slide
+const turn=([x,y],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
+const between=(p,q)=>Math.atan2(p[0]*q[1]-p[1]*q[0],p[0]*q[0]+p[1]*q[1]);
+const ringBox=()=>{const b=$("ring").getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2,k:b.width/600}};
+const toRing=e=>{const b=ringBox();return[(e.clientX-b.x)/b.k,(e.clientY-b.y)/b.k]};
+function onDonut(p){const r=Math.hypot(...p),q=turn(p,-toy.a);return !toy.busy&&r>100&&r<290&&!toy.marks.some(m=>Math.hypot(q[0]-m[0],q[1]-m[1])<m[2])}
+function place(){
+  $("donut").style.transform=`rotate(${toy.a}rad)`;$("shade").style.transform=`translateY(2.47%) rotate(${toy.a}rad)`;
+  $("wheel").style.transform=toy.x?`translateX(${toy.x}px)`:"";
+}
+function wake(){if(!toy.on){toy.on=true;toy.t=performance.now();$("ring").classList.add("moving");requestAnimationFrame(spin)}}
+function spin(t){
+  const dt=Math.max(0,Math.min((t-toy.t)/1000,.032));toy.t=t;
+  if(toy.roll){ // a fresh donut rolls in from the left, overshoots a touch and settles
+    const u=Math.max(0,Math.min((t-toy.roll.t)/1000,1))-1,e=1+1.9*u*u*u+.9*u*u;
+    toy.x=toy.roll.from*(1-e);toy.a=toy.x/toy.roll.R;
+    if(!u){toy.roll=null;toy.busy=false;toy.x=toy.a=toy.w=0}
+  }else if(!toy.drag){ // spins freely while fast, then swings back upright like a wheel with a weight at the bottom
+    const v=Math.abs(toy.w);
+    toy.w-=(26*Math.min(1,Math.max(0,(7-v)/4))*Math.sin(toy.a)+(v>5?.8:3)*toy.w)*dt;toy.a+=toy.w*dt;
+    if(calm||Math.abs(Math.sin(toy.a/2))<.002&&Math.abs(toy.w)<.02){toy.a=toy.w=0;toy.on=false}
+  }
+  place();
+  if(toy.on&&menuUp)requestAnimationFrame(spin);
+  else{toy.on=false;$("ring").classList.remove("moving")}
+}
+function crumbs(x,y,n){
+  if(calm)return;
+  const [,ice,ink]=FLAVORS[eaten%FLAVORS.length];
+  for(let i=0;i<n;i++){
+    const c=document.createElement("i"),a=Math.random()*6.283,d=30+Math.random()*90,s=5+Math.random()*9,dx=Math.cos(a)*d,dy=Math.sin(a)*d-50,r=Math.random()*720-360;
+    c.className="crumb";c.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s*(.6+Math.random()*.5)}px;border-radius:${s/3}px;background:${pick(["#dca05c","#dca05c","#f8dfae",ice,ice,ink,pick(ITEMS).c])}`;
+    $("sheet").append(c);
+    c.animate([{transform:"none",easing:"cubic-bezier(.2,.7,.4,1)"},{transform:`translate(${dx}px,${dy}px) rotate(${r/2}deg)`,opacity:1,offset:.35,easing:"cubic-bezier(.5,0,.9,.6)"},{transform:`translate(${dx*1.5}px,${dy+340}px) rotate(${r}deg)`,opacity:0}],{duration:800+Math.random()*400}).onfinish=()=>c.remove();
+  }
+}
+function bite(p){
+  const q=turn(p,-toy.a),r=Math.hypot(...q)||1,b=ringBox();
+  // Near an edge the bite comes out of that edge. In the middle it goes right through.
+  const [at,size]=r>228?[276,76]:r<162?[114,62]:[195,106],cx=q[0]/r*at,cy=q[1]/r*at,n=Math.round(size/3.9),marks=[[cx,cy,size]];
+  for(let i=0;i<n;i++){const a=i/n*2*Math.PI;marks.push([cx+Math.cos(a)*(size-6),cy+Math.sin(a)*(size-6),14+Math.random()*5])} // tooth marks
+  toy.marks.push(...marks);
+  [["cutDough",0],["cutIcing",12],["inside",12]].forEach(([id,more])=>$(id).insertAdjacentHTML("beforeend",marks.map(m=>`<circle cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" r="${(m[2]+more).toFixed(1)}"/>`).join("")));
+  [["dough","mDough"],["shadow","mDough"],["icing","mIcing"]].forEach(([id,m])=>$(id).setAttribute("mask",`url(#${m})`));
+  toy.left=toy.left.filter(d=>!marks.some(m=>Math.hypot(d[0]-m[0],d[1]-m[1])<m[2]));
+  crumbs(b.x+p[0]*b.k,b.y+p[1]*b.k,12);
+  if(!calm){$("wheel").animate([{scale:.96},{scale:1.015},{scale:1}],{duration:220});toy.w+=p[0]>0?1.4:-1.4;wake()}
+  if(toy.left.length<GRID.length*.2)swallow();
+}
+function swallow(){
+  const b=ringBox();toy.busy=true;
+  toy.left.filter((_,i)=>i%6===0).forEach(d=>{const [x,y]=turn(d,toy.a);crumbs(b.x+x*b.k,b.y+y*b.k,3)});
+  $("wheel").style.visibility="hidden";store.set(EATEN,++eaten);
+  setTimeout(()=>{
+    toy.marks=[];toy.left=GRID;toy.a=toy.w=0;drawDonut(false);drawMunch();$("wheel").style.visibility="";
+    if(calm){toy.busy=false;place();return}
+    const R=ringBox().k*290;toy.roll={from:toy.x=-(innerWidth/2+R*1.15),R,t:performance.now()};place();wake();
+  },calm?0:450);
+}
+$("sheet").addEventListener("pointerdown",e=>{
+  if(e.button||e.target.closest("button"))return;
+  const p=toRing(e);
+  if(!onDonut(p)){ripple(e.clientX);return}
+  toy.drag={id:e.pointerId,p,x:e.clientX,y:e.clientY,t:e.timeStamp,far:0,w:0};toy.w=0;
+  $("sheet").setPointerCapture(e.pointerId);$("ring").classList.add("held");wake();
+});
+$("sheet").addEventListener("pointermove",e=>{
+  const p=toRing(e),d=toy.drag;
+  if(d){
+    if(d.id!==e.pointerId)return;
+    const da=between(d.p,p),dt=Math.max(1,e.timeStamp-d.t)/1000;
+    d.far+=Math.hypot(e.clientX-d.x,e.clientY-d.y);d.w=d.w*.6+da/dt*.4;toy.a+=da;
+    d.p=p;d.x=e.clientX;d.y=e.clientY;d.t=e.timeStamp;
+  }else if(e.pointerType==="mouse"){
+    wave(e.clientX);
+    if(!calm&&toy.hover&&onDonut(p)&&onDonut(toy.hover)){toy.w+=between(toy.hover,p)*.35;wake()} // brushing past gives it a nudge
+    toy.hover=p;
+  }
+});
+["pointerup","pointercancel"].forEach(type=>$("sheet").addEventListener(type,e=>{
+  const d=toy.drag;if(!d||d.id!==e.pointerId)return;
+  toy.drag=null;$("ring").classList.remove("held");
+  if(type==="pointerup"&&d.far<7)bite(d.p);
+  else toy.w=e.timeStamp-d.t<80?Math.max(-22,Math.min(22,d.w*1.4)):0;
+  wake();
+}));
+$("sheet").addEventListener("pointerleave",()=>{toy.hover=null;wave(-999)});
+
+/* ---------- The chart behind it follows your pointer, and ripples when you click it ---------- */
+let bars=[];
+function drawCandles(){
+  const {width:W,height:H}=$("candles").getBoundingClientRect(),n=Math.max(8,Math.round(W/52)),g=W/n,xs=[];let y=H*.84,out="";
+  seed=11;
+  for(let i=0;i<n;i++){
+    const c=H*(.84-.7*(i+1)/n)+(rnd()-.5)*H*.22,t=Math.min(y,c),h=Math.max(30,Math.abs(c-y)),x=g*(i+.5),a=8+rnd()*26,b=8+rnd()*26,up=c<=y;
+    out+=`<g class="${up?"hi":"lo"}" fill="${up?"#ffb9d3":"#f284ae"}"><rect x="${x-2}" y="${t-a}" width="4" height="${h+a+b}" rx="2"/><rect x="${x-13}" y="${t}" width="26" height="${h}" rx="13"/></g>`;
+    xs.push(x);y=c;
+  }
+  $("candles").innerHTML=out;bars=[...$("candles").children].map((el,i)=>({el,x:xs[i]}));
+}
+const wave=x=>bars.forEach(b=>b.el.style.setProperty("--k",Math.exp(-(((b.x-x)/85)**2)).toFixed(3)));
+const ripple=x=>{if(!calm)bars.forEach(b=>b.el.animate([{translate:"0 0",easing:"ease-out"},{translate:"0 -56px",easing:"ease-in"},{translate:"0 0"}],{duration:480,delay:Math.abs(b.x-x)*.8}))};
+
 /* ---------- Start page ---------- */
+function drawMunch(){$("munch").textContent=eaten?`Donuts eaten: ${eaten}. This one is ${FLAVORS[eaten%FLAVORS.length][0]}.`:"Spin the donut or take a bite."}
 function drawMenu(){
-  const on=begun(),best=store.get(BEST),f=$("fresh");
+  const on=started(G),endless=G.mode==="endless",best=store.get(BEST[G.mode]),f=$("fresh");
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===G.mode));
   $("play").textContent=on?"Continue":"Play";$("play").classList.toggle("long",on);
-  $("pitch").textContent=on?`Day ${G.day} of ${DAYS}. You're worth ${money(net(G))}.`:`Turn ${money(START)} into a fortune in ${DAYS} days.`;
+  $("pitch").textContent=on?`${dayText()}. You're worth ${money(net(G))}.`:endless?`Start with ${money(START)}. There's no last day.`:`Turn ${money(START)} into a fortune in ${DAYS} days.`;
   f.hidden=!on;f.textContent="New game";delete f.dataset.sure;
-  $("best").hidden=!best;$("best").textContent=best?`Best finish: ${money(best)}, ${rank(best)}`:"";
-  const strip=G.s.map((s,i)=>{const c=s.p/s.h[0]-1;return `<span><i style="background:${ITEMS[i].c}"></i>${ITEMS[i].n}<b>${money(s.p)}</b><span class="${cls(c)}" style="padding:0">${pct(c)}</span></span>`}).join("");
+  $("best").hidden=!best;$("best").textContent=!best?"":endless?`Best run: ${money(best.n)} on day ${best.day}`:`Best finish: ${money(best)}, ${rank(best)}`;
+  drawMunch();
+  const strip=G.s.map((s,i)=>{const c=s.p/s.h[0]-1;return `<span data-i="${i}"><i style="background:${ITEMS[i].c}"></i>${ITEMS[i].n}<b>${money(s.p)}</b><span class="${cls(c)}">${pct(c)}</span></span>`}).join("");
   $("tape").innerHTML=strip.repeat(4);
 }
 function setMenu(up){
   menuUp=up;$("menu").classList.toggle("gone",!up);$("menu").inert=!up;$("game").inert=up;document.body.classList.toggle("lock",up);
-  if(up){save();drawMenu();scrollTo(0,0);$("play").focus({preventScroll:true})}
+  if(up){save();record();drawMenu();scrollTo(0,0);$("play").focus({preventScroll:true});wake()}
   else{paused=false;render()}
 }
+function setMode(mode){
+  if(mode===G.mode)return;
+  save();store.set(MODE,mode);G=load(mode);sel=0;acc=0;newsKey="";drawMenu();render();
+}
 function play(){
-  if(!seen&&!begun())howTo("Start trading",()=>setMenu(false));
+  if(!seen&&!started(G))howTo("Start trading",()=>setMenu(false));
   else setMenu(false);
+}
+// The first click asks, the second does it. The short wait stops a double-click from wiping a game.
+function askFirst(b,question,fn){
+  const t=Date.now();
+  if(!b.dataset.sure){b.dataset.sure=t;b.textContent=question}
+  else if(t-b.dataset.sure>400)fn();
 }
 $("play").onclick=play;
 $("how").onclick=()=>howTo("Got it");
-$("fresh").onclick=()=>{
-  const f=$("fresh"),t=Date.now();
-  if(!f.dataset.sure){f.dataset.sure=t;f.textContent=`Erase day ${G.day} and start over?`}
-  else if(t-f.dataset.sure>400){restart();setMenu(false)} // the pause stops a double-click from wiping a game
-};
+$("fresh").onclick=()=>askFirst($("fresh"),`Erase day ${G.day} and start over?`,()=>{restart();setMenu(false)});
+$("tape").onclick=e=>{const s=e.target.closest("[data-i]");if(s){sel=+s.dataset.i;play()}};
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 
 /* ---------- Pop-ups ---------- */
 function show(html,then){
   const d=$("dlg");$("dlgBody").innerHTML=html;
-  d.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>{d.close();if(then)then(b.dataset.do)});
+  d.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>{
+    const go=()=>{d.close();if(then)then(b.dataset.do)};
+    if(b.dataset.ask)askFirst(b,b.dataset.ask,go);else go();
+  });
   if(!d.open)d.showModal();
 }
 function howTo(label,then){
   seen=true;store.set(SEEN,1);
   show(`<h2>How to play</h2>
-  <p>You have ${DAYS} days to turn ${money(START)} into as much as you can.</p>
+  <p>Turn ${money(START)} into as much as you can.</p>
   <ul><li><b>Buy low, sell high.</b> Small random dips tend to bounce back. Drops after bad news usually don't.</li>
   <li><b>Read server chat.</b> Rumors come true about two times in three. News is always real.</li>
   <li><b>Don't sleep on cash.</b> Raiders can hit your base each night and take loose cash. Your items are safe.</li>
-  <li><b>Build your base.</b> Spawners earn every night, and walls keep raiders out. Neither counts toward net worth.</li></ul>
+  <li><b>Build your base.</b> Spawners earn every night, and walls keep raiders out. Neither counts toward net worth.</li>
+  <li><b>Pick your length.</b> Play for ${DAYS} days, or go endless. In endless, prices that fly or crash drift back to normal over a few weeks, and each new spawner earns more than the last.</li></ul>
   <p class="muted keys">Keys: B buys, S sells, Space pauses, 1 to 8 picks an item.</p>
   <button class="go" data-do="ok">${label}</button>`,then);
 }
-function restart(){G=newGame();sel=0;acc=0;newsKey="";save()}
+function restart(){G=newGame(G.mode);sel=0;acc=0;newsKey="";save()}
 function finish(){
-  const n=net(G),b=store.get(BEST)||0;if(n>b)store.set(BEST,n);store.del(KEY);seen=true;
-  show(`<h2>${rank(n)}</h2><p>The season is over. You finished with</p><p class="score">${money(n)}</p>
-  <p>${n>=START?`That is ${(n/START).toFixed(1)} times what you started with.`:"Less than you started with. The raiders say thanks."} ${n>b&&b?"New best!":b?`Your best is still ${money(b)}.`:""}</p>
-  <button class="go" data-do="again">Play again</button><button class="alt" data-do="menu">Back to start page</button>`,
-  a=>{restart();if(a==="menu")setMenu(true);else{paused=false;render()}});
+  const n=net(G),b=store.get(BEST.season)||0,run=store.get(KEYS.endless);
+  if(n>b)store.set(BEST.season,n);store.del(KEYS.season);seen=true;
+  show(`<h2>${rank(n)}</h2><p>Your ${DAYS} days are up. You finished with</p><p class="score">${money(n)}</p>
+  <p>${n>=START?`That is ${n<100*START?(n/START).toFixed(1):count(Math.round(n/START))} times what you started with.`:"Less than you started with. The raiders say thanks."} ${n>b&&b?"New best!":b?`Your best is still ${money(b)}.`:""}</p>
+  <button class="go" data-do="again">Play again</button>
+  <button class="alt" data-do="endless"${run&&started(run)?` data-ask="Replace your endless game on day ${run.day}?"`:""}>Keep going in endless</button>
+  <button class="alt" data-do="menu">Back to start page</button>`,
+  a=>{
+    if(a==="endless")return keepGoing();
+    restart();if(a==="menu")setMenu(true);else{paused=false;render()}
+  });
+}
+function keepGoing(){ // the finished 20-day game carries on from where it stopped
+  Object.assign(G,{mode:"endless",over:false,day:G.day+1,tick:0});
+  G.s.forEach(s=>{s.base=s.fair;s.open=s.p});
+  say(G,"info","Your 20 days are up, but the market stays open.");
+  store.set(MODE,"endless");save();record();paused=false;render();
 }
 $("dlg").addEventListener("close",()=>{if(G.over){restart();setMenu(true)}}); // Escape on the final score
 
@@ -512,7 +699,12 @@ $("dlg").addEventListener("close",()=>{if(G.over){restart();setMenu(true)}}); //
 addEventListener("keydown",e=>{
   if($("dlg").open||e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase(),onButton=e.target.tagName==="BUTTON";
-  if(menuUp){if(!onButton&&(k==="enter"||k===" ")){e.preventDefault();play()}return}
+  if(menuUp){
+    if(!onButton&&(k==="enter"||k===" ")){e.preventDefault();play()}
+    else if(k==="b"&&!toy.busy&&!toy.drag)bite(turn(pick(toy.left),toy.a));
+    else if((k==="arrowleft"||k==="arrowright")&&!calm){toy.w+=k==="arrowleft"?-6:6;wake()}
+    return;
+  }
   if(k==="b")$("buy").click();else if(k==="s")$("sell").click();
   else if(k===" "&&!onButton){e.preventDefault();$("pause").click()}
   else if(k>="1"&&k<="8"){sel=+k-1;render()}
@@ -526,13 +718,14 @@ function loop(t){
   const dt=Math.min(t-last,500);last=t;
   if(!paused&&!menuUp&&!$("dlg").open&&!G.over){
     acc+=dt*speed;let moved=false;
-    while(acc>=500&&!G.over){acc-=500;const d=G.day;step(G);moved=true;if(G.day!==d)save()}
+    while(acc>=500&&!G.over){acc-=500;const d=G.day;step(G);moved=true;if(G.day!==d){save();record()}}
     if(moved)render();
     if(G.over)finish();
   }
   requestAnimationFrame(loop);
 }
-drawDonut();drawCandles();drawMenu();render();requestAnimationFrame(loop);
+drawDonut(true);drawCandles();drawMenu();place();render();requestAnimationFrame(loop);
+setTimeout(()=>{if(menuUp&&!calm&&!toy.drag&&!toy.marks.length){toy.w+=1;wake()}},1500); // a small wobble, to show it moves
 </script>
 </body>
 </html>

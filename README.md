@@ -1,27 +1,34 @@
-# Glaze Street
+# Donut Stocks
 
-A donut-themed trading game inspired by SMP economy servers. Eight items trade like stocks, and you have 20 in-game days to turn $10,000 into a fortune.
+A donut-themed trading game inspired by SMP economy servers. Eight items trade like stocks. Start with $10,000 and see how rich you can get.
 
 ## Play
 
 Download `index.html` and open it in a browser. There is nothing to install.
 
-The start page is where you play, continue a saved game, start a new one, read the rules and see your best finish. The Menu button takes you back there at any time, and the market waits while you're away.
+There are two ways to play, and each keeps its own saved game:
+
+- **20 days.** Turn $10,000 into a fortune before time runs out. A game takes about 13 minutes at 1x speed. When it ends, you can carry on in endless.
+- **Endless.** There's no last day. Prices that fly or crash drift back to normal over a few weeks, and each new spawner earns more than the last.
+
+The start page is a toy too. Drag the donut to spin it, click it to take a bite, and finish it to get the next flavor. Click an item in the ticker to jump straight to it.
 
 ## How it works
 
-- **Trade eight items.** Bones, diamonds, kelp, obsidian, TNT, glider wings, golden apples and donuts. Small random dips tend to bounce back. Drops after bad news usually don't. Every trade has a 0.25% fee.
+- **Trade eight items.** Bones, diamonds, kelp, obsidian, TNT, elytra, golden apples and donuts. Small random dips tend to bounce back. Drops after bad news usually don't. Every trade has a 0.25% fee.
 - **Read server chat.** Rumors come true about two times in three. News is always real.
 - **Watch your loose cash.** Raiders may hit your base each night and take some of it. Your items are safe.
 - **Upgrade your base.** Spawners earn cash every night, and walls make raids rarer and smaller.
 
-A season takes about 13 minutes at 1x speed. Your game saves in your browser as you play.
+Your games save in your browser as you play. The Menu button takes you back to the start page at any time, and the market waits while you're away.
 
-| Key | Action |
-| --- | --- |
-| B / S | Buy / sell |
-| Space | Pause |
-| 1 to 8 | Pick an item |
+| Key | In the game | On the start page |
+| --- | --- | --- |
+| B | Buy | Bite the donut |
+| S | Sell | |
+| Space | Pause | Play |
+| 1 to 8 | Pick an item | |
+| Left / Right | | Spin the donut |
 
 ## Credits
 
